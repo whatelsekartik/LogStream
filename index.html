@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0d0e12">
+  <meta name="description" content="LogStream 50K: a custom-built virtualized log terminal. 50,000 records, 25 logs per second, never more than 60 rendered rows.">
+  <title>LogStream 50K | Live Log Terminal</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700;750&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#0d0e12;--surface:#111216;--surface-raised:#17181e;--surface-hover:#1c1d26;--line:#25262e;--line-soft:#1d1e25;--text:#e6e6ed;--muted:#81828f;--faint:#545662;--accent:#ae9afa;--accent-bg:#29233e;--green:#79c7a0;--blue:#82a9dd;--amber:#dcad6a;--red:#e6858b;--mono:'IBM Plex Mono',monospace;--sans:'DM Sans',sans-serif;--row-h:32px;--row-columns:65px 113px 80px 157px minmax(0,1fr)}
+    html[data-theme="carbon"]{--bg:#151619;--surface:#1b1c20;--surface-raised:#222329;--surface-hover:#2b2c33;--line:#35363e;--line-soft:#2a2b31;--muted:#9798a3;--faint:#6c6e7b}
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:var(--bg);color:var(--text);font:13px var(--sans);-webkit-font-smoothing:antialiased}button,input,select{font:inherit}button{cursor:pointer;color:inherit}button,input,select{outline:none}button{border:0;background:none}button:disabled{cursor:not-allowed;opacity:.35}button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button{transition:background .16s,color .16s,border-color .16s}button:hover:not(:disabled){color:#fff}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}svg.icon{width:17px;height:17px;display:inline-block;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}button svg{pointer-events:none}[hidden]{display:none!important}.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}.muted{color:var(--muted)}.accent{color:var(--accent)}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .app{height:100dvh;display:flex;overflow:hidden}.rail{width:62px;flex:0 0 62px;background:#101115;border-right:1px solid var(--line-soft);display:flex;align-items:center;flex-direction:column;padding:22px 0 14px;gap:8px;z-index:5}.rail-logo{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;color:#17121f;background:var(--accent);margin-bottom:38px}.rail-logo svg{width:22px;height:22px;stroke-width:2}.rail-button{width:38px;height:38px;border-radius:6px;display:grid;place-items:center;color:var(--muted);position:relative}.rail-button svg{width:19px;height:19px}.rail-button:hover{background:var(--surface-hover)}.rail-button.active{background:var(--accent-bg);color:var(--accent)}.rail-button.active:before{content:"";position:absolute;left:-12px;top:10px;height:18px;width:2px;background:var(--accent);border-radius:2px}.rail-spacer{flex:1}.rail-bottom{width:27px;height:27px;background:#27242e;border:1px solid #403849;border-radius:50%;font-size:10px;color:#c6b7dc;margin-top:12px;display:grid;place-items:center;font-weight:600}
+    .workspace{flex:1;min-width:0;display:flex;flex-direction:column;animation:reveal .45s ease both}.app-header{height:94px;flex:0 0 94px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 29px}.brand h1{margin:0;display:flex;align-items:center;gap:9px;font-size:23px;font-weight:750;letter-spacing:-.7px;line-height:1.2}.brand h1 span{color:var(--accent);font-weight:500;font-family:var(--mono);font-size:21px;letter-spacing:-1px}.brand p{font-size:11px;color:var(--muted);margin:7px 0 0;letter-spacing:.08px}.header-actions{display:flex;align-items:center;gap:18px}.connection{display:flex;align-items:center;gap:7px;font-size:11px;color:#a1a2ad}.status-dot{display:inline-block;height:6px;width:6px;border-radius:50%;background:var(--green);flex-shrink:0}.status-dot.live{animation:live-pulse 2.8s infinite}.status-dot.paused{background:var(--amber);animation:none}.runtime{color:var(--muted);display:flex;align-items:center;gap:7px;font-size:11px}.runtime svg{width:14px;height:14px}.header-divider{height:21px;width:1px;background:var(--line)}.button{display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:33px;padding:0 12px;border:1px solid var(--line);border-radius:5px;background:var(--surface-raised);font-size:11px;font-weight:550;white-space:nowrap}.button:hover:not(:disabled){background:var(--surface-hover);border-color:#41404e}.button.primary{background:var(--accent);color:#181221;border-color:var(--accent)}.button.primary:hover:not(:disabled){background:#bfadff;color:#181221}.button.primary svg{width:14px;height:14px}.button.danger{background:#46262c;border-color:#68343b;color:#ffc1c6}.button.ghost{background:none}.icon-button{height:29px;width:29px;display:inline-flex;justify-content:center;align-items:center;border-radius:4px;color:var(--muted);flex-shrink:0}.icon-button:hover:not(:disabled){background:var(--surface-hover);color:var(--text)}.icon-button.active{background:var(--accent-bg);color:var(--accent)}
+    .stats{display:grid;grid-template-columns:1.17fr 1.17fr 1.2fr 1.1fr 1fr 1fr 1.05fr;margin:0 29px;padding:11px 0 25px;gap:14px}.stat{position:relative;padding-left:23px;border-left:1px solid var(--line)}.stat:first-child{border-left:0;padding-left:0}.stat-label{color:var(--muted);font-size:10px;display:flex;align-items:center;gap:6px;margin-bottom:10px}.stat-label svg{height:13px;width:13px;color:var(--faint)}.stat-value{font:500 24px/1.2 var(--mono);letter-spacing:-1.1px;white-space:nowrap}.stat-value small{font-size:12px;color:var(--faint);letter-spacing:0;font-weight:400;margin-left:4px}.stat-value .red{color:var(--red)}.stat-value .amber{color:var(--amber)}.stat-value .green{color:var(--green)}.stat-value .accent{color:var(--accent)}.stat-note{font-size:9px;color:var(--faint);margin-top:7px;letter-spacing:.1px}.stat-note .status-dot{width:4px;height:4px;vertical-align:1px;margin-right:4px}.cap-track{display:inline-block;width:39px;height:3px;background:var(--line);border-radius:2px;margin-right:5px;vertical-align:2px}.cap-track i{display:block;width:0;height:3px;border-radius:2px;background:var(--accent);transition:width .25s}
+    .terminal{flex:1;min-height:0;margin:0 29px 17px;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface);box-shadow:0 9px 35px #00000012;animation:terminal-in .5s .08s ease both}.terminal-tabs{height:47px;flex:0 0 47px;display:flex;justify-content:space-between;align-items:stretch;border-bottom:1px solid var(--line);padding:0 15px;background:linear-gradient(90deg,#ffffff02,transparent)}.tabs-left,.tabs-right{display:flex;align-items:center;gap:13px}.terminal-tab{display:flex;align-items:center;gap:8px;font-size:11px;position:relative;height:100%;color:var(--text);padding:0 3px}.terminal-tab:after{position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--accent);content:""}.terminal-tab svg{width:15px;height:15px;color:var(--accent)}.live-tag{font:9px var(--mono);letter-spacing:.5px;color:var(--green);display:flex;align-items:center;gap:5px;margin-left:6px}.live-tag .status-dot{height:4px;width:4px}.tab-context{color:var(--faint);font:10px var(--mono);border-left:1px solid var(--line);padding-left:15px}.text-button{display:inline-flex;gap:6px;align-items:center;color:var(--muted);font-size:11px;white-space:nowrap;padding:6px 4px}.text-button svg{width:14px;height:14px}.text-button:hover:not(:disabled){color:var(--text)}.toolbar-separator{height:16px;width:1px;background:var(--line);margin:0 2px}.menu-wrap{position:relative}.dropdown{position:absolute;right:0;top:36px;width:190px;padding:5px;border-radius:6px;border:1px solid #393640;background:var(--surface-raised);box-shadow:0 12px 30px #0007;z-index:20}.dropdown button{width:100%;padding:10px 9px;text-align:left;font-size:11px;color:var(--text);border-radius:3px}.dropdown button:hover{background:var(--surface-hover)}.dropdown small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+    .tools{padding:15px 17px 0;border-bottom:1px solid var(--line)}.search-line{display:flex;align-items:center;gap:10px}.search-box{height:36px;flex:1;min-width:100px;display:flex;align-items:center;gap:9px;border:1px solid #30313a;border-radius:5px;background:#0d0e12;padding:0 8px 0 11px;transition:border-color .16s,box-shadow .16s}.search-box:focus-within{border-color:#8571bc;box-shadow:0 0 0 2px #ae9afa0a}.search-box.invalid{border-color:var(--red)}.search-box>.icon{width:15px;height:15px;color:var(--muted)}.search-box input{flex:1;min-width:0;border:0;background:none;color:var(--text);height:100%;font:11px var(--mono);outline:none}.search-box input::placeholder{color:#61636f}.search-box input:focus-visible{outline:none}.search-key{font:9px var(--mono);color:var(--faint);border:1px solid var(--line);border-radius:3px;padding:2px 4px;white-space:nowrap}.regex-button{width:27px;height:25px;border:1px solid transparent;border-radius:3px;color:var(--muted);font:15px var(--mono);letter-spacing:-1px}.regex-button:hover{background:var(--surface-hover)}.regex-button[aria-pressed="true"]{background:var(--accent-bg);border-color:#62507e;color:var(--accent)}.search-match-count{min-width:89px;max-width:155px;text-align:right;color:var(--muted);font:10px var(--mono);white-space:nowrap}.search-match-count.searching{color:var(--accent)}.match-nav{display:flex;align-items:center;gap:1px}.match-nav .icon-button{height:30px;width:28px}.search-error{color:var(--red);font:10px var(--mono);padding:7px 0 0}.filter-line{height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px}.level-filters{display:flex;align-items:center;gap:16px;min-width:0}.filter-caption{font:9px var(--mono);letter-spacing:.8px;color:var(--faint);margin-right:1px}.level-filter{display:flex;align-items:center;gap:6px;font:10px var(--mono);padding:4px 0;color:var(--muted);white-space:nowrap}.level-filter .level-check{height:11px;width:11px;display:grid;place-items:center;border:1px solid var(--faint);border-radius:2px;position:relative}.level-filter .level-check:after{content:"";height:3px;width:5px;border:solid currentColor;border-width:0 0 1.5px 1.5px;transform:rotate(-45deg);opacity:0;margin-top:-2px}.level-filter[aria-pressed="true"]{color:var(--level-color)}.level-filter[aria-pressed="true"] .level-check{background:color-mix(in srgb,var(--level-color) 12%,transparent);border-color:color-mix(in srgb,var(--level-color) 65%,transparent)}.level-filter[aria-pressed="true"] .level-check:after{opacity:1}.filter-number{color:var(--faint);font-size:9px}.filter-reset{font-size:10px;color:var(--faint);padding:4px 0}.filter-reset:hover{color:var(--text)}.filter-reset+.filter-reset{margin-left:-8px}.follow-control{display:flex;align-items:center;gap:7px;white-space:nowrap;color:var(--muted);font-size:10px;padding:4px 0}.switch-track{height:13px;width:24px;border-radius:8px;background:#373640;position:relative;transition:background .2s}.switch-track:after{content:"";height:9px;width:9px;position:absolute;top:2px;left:2px;background:#a4a1ae;border-radius:50%;transition:transform .2s}.follow-control[aria-checked="true"] .switch-track{background:#62518a}.follow-control[aria-checked="true"] .switch-track:after{transform:translateX(11px);background:#ddceff}.follow-control[aria-checked="true"]{color:#b1a3cd}
+    .terminal-content{display:flex;flex:1;min-height:0;min-width:0;position:relative}.terminal-table{display:flex;flex-direction:column;min-height:0;min-width:0;flex:1;position:relative}.column-head,.log-row{display:grid;grid-template-columns:var(--row-columns);align-items:center;padding:0 15px;column-gap:0}.column-head{height:31px;flex:0 0 31px;border-bottom:1px solid var(--line-soft);background:#ffffff01;color:var(--faint);font:9px var(--mono);letter-spacing:.7px}.column-head span:last-child{display:flex;justify-content:space-between}.column-head kbd{font:9px var(--mono);text-transform:none;letter-spacing:0;color:#474952}.viewport{flex:1;min-height:0;position:relative;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#3a3945 transparent;outline:none!important;contain:strict}.viewport::-webkit-scrollbar{width:7px;height:7px}.viewport::-webkit-scrollbar-thumb{background:#3a3945;border:2px solid var(--surface);border-radius:5px}.virtual-spacer{position:relative;width:100%;height:0;overflow:clip;overflow-anchor:none}.row-layer{position:absolute;top:0;left:0;right:0;height:0;will-change:transform}.log-row{position:absolute;left:0;right:0;top:0;height:var(--row-h);font:11px/1.3 var(--mono);white-space:nowrap;border-left:2px solid transparent;border-bottom:1px solid #ffffff02;cursor:pointer;contain:layout style;box-sizing:border-box;padding-left:13px}.log-row:hover{background:#ffffff035}.log-row:nth-child(even){background:#ffffff01}.log-row:hover{background:#ffffff04}.log-row.is-match{background:#b495ff06}.log-row.is-current-match{background:#ae9afa13;border-left-color:var(--accent)}.log-row.is-selected:not(.is-current-match){background:#ffffff06;border-left-color:#696478}.row-number{color:#454751;font-size:10px;user-select:none}.row-time{color:#777a88;font-size:10px;letter-spacing:-.2px}.row-level{font-size:9px;letter-spacing:.3px;font-weight:500;display:flex;align-items:center;gap:6px}.row-level:before{content:"";height:4px;width:4px;border-radius:1px;background:currentColor;opacity:.8;flex-shrink:0}.level-info .row-level{color:var(--blue)}.level-warn .row-level{color:var(--amber)}.level-error .row-level{color:var(--red)}.level-debug .row-level{color:#6e7180}.row-source{font-size:9px;color:#9493a5;letter-spacing:.1px;overflow:hidden;text-overflow:ellipsis;padding-right:12px}.row-message{color:#bdbec9;overflow:hidden;text-overflow:ellipsis;padding-right:10px;font-size:10.5px;letter-spacing:-.15px}.level-error .row-message{color:#d39b9f}.level-warn .row-message{color:#c7b291}.level-debug .row-message{color:#737582}mark{color:#e1d2ff;background:#ae9afa30;border-radius:2px;padding:1px 0}.row-empty{position:absolute;inset:31px 0 0;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:24px;text-align:center;background:var(--surface);z-index:2}.empty-icon{height:44px;width:44px;border:1px solid var(--line);border-radius:9px;background:var(--surface-raised);display:grid;place-items:center;color:var(--muted);margin-bottom:15px}.empty-icon svg{height:21px;width:21px}.row-empty h2{font-size:15px;font-weight:550;margin:0 0 8px}.row-empty p{font-size:11px;color:var(--muted);line-height:1.7;max-width:340px;margin:0 0 16px}.loading-track{width:230px;height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:3px}.loading-track div{height:100%;background:var(--accent);transition:width .1s linear;width:0}.loading-count{font:10px var(--mono);margin-top:13px;color:var(--faint)}.jump-latest{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #68537f;border-radius:5px;background:#292237f5;color:#dfd2ff;font-size:11px;box-shadow:0 4px 18px #0005;animation:panel-in .16s ease}.jump-latest svg{height:14px;width:14px}.jump-latest small{font:9px var(--mono);color:#b4a1d2;border-left:1px solid #5c486f;padding-left:8px}.inspector{width:330px;flex:0 0 330px;border-left:1px solid var(--line);padding:18px;background:var(--surface-raised);overflow:auto;animation:panel-in .18s ease}.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:20px}.panel-heading h2{font-size:12px;font-weight:550;margin:0}.inspector dl{margin:0;display:grid;grid-template-columns:70px 1fr;gap:14px 8px;font-size:10px}.inspector dt{color:var(--muted)}.inspector dd{margin:0;overflow-wrap:anywhere;font-family:var(--mono);color:#bbb9c9}.inspector h3{font:9px var(--mono);font-weight:400;color:var(--muted);letter-spacing:.5px;margin:25px 0 10px}.inspector pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.9 var(--mono);color:#c5c2d0;margin:0 0 22px}
+    .terminal-bottom{height:35px;flex:0 0 35px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px;background:#ffffff01;font:9px var(--mono);color:var(--faint)}.terminal-bottom .range{color:var(--muted)}.bottom-right{display:flex;align-items:center;gap:13px}.bottom-right .status-dot{width:4px;height:4px;margin-right:5px;vertical-align:1px}.terminal-bottom .text-button{font:9px var(--mono);padding:0}.terminal-bottom .text-button svg{height:12px;width:12px}.diagnostics{padding:17px 20px 18px;border-top:1px solid var(--line);background:#0d0e12;animation:panel-in .2s ease}.diagnostic-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}.diagnostic-title h2{margin:0;display:flex;align-items:center;gap:7px;font-size:11px;font-weight:500}.health-text{font:9px var(--mono);color:var(--green)}.health-text.warning{color:var(--amber)}.diagnostic-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:30px}.diagnostic-group h3{color:var(--faint);font:9px var(--mono);letter-spacing:.8px;margin:0 0 10px}.diagnostic-group dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:7px;font:9px var(--mono)}.diagnostic-group dt{color:var(--muted)}.diagnostic-group dd{margin:0;color:#c0bdcc;text-align:right;max-width:135px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.diagnostic-group dd.good{color:var(--green)}.app-footer{height:25px;flex:0 0 25px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line-soft);padding:0 28px;color:var(--faint);font:9px var(--mono);background:#101115}.footer-left{display:flex;align-items:center;gap:7px}.footer-left .status-dot{width:4px;height:4px}.footer-right{display:flex;gap:19px}.footer-right span+span{border-left:1px solid var(--line);padding-left:19px}.footer-right b{color:#86818f;font-weight:400}
+    dialog{color:var(--text);background:var(--surface);border:1px solid #393640;border-radius:10px;padding:0;width:480px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 60px);box-shadow:0 24px 90px #0008}dialog::backdrop{background:#050509a3;backdrop-filter:blur(4px)}dialog[open]{animation:dialog-in .2s ease}.dialog-header{padding:22px 24px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start}.dialog-header h2{font-size:17px;font-weight:550;margin:0 0 6px;letter-spacing:-.4px}.dialog-header p{font-size:11px;color:var(--muted);margin:0;line-height:1.7}.dialog-body{padding:8px 24px 22px}.setting{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:17px 0;border-bottom:1px solid var(--line-soft)}.setting:last-child{border:0}.setting strong{display:block;font-size:12px;font-weight:500;margin-bottom:5px}.setting p{font-size:10px;color:var(--muted);margin:0;line-height:1.6}.setting select,.setting input[type=number]{background:var(--surface-raised);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:7px 8px;font:10px var(--mono);width:123px}.setting input[type=checkbox]{accent-color:var(--accent);width:14px;height:14px}.dialog-footer{border-top:1px solid var(--line);padding:15px 24px;display:flex;justify-content:flex-end;gap:9px}.shortcut-list{margin:12px 0 0}.shortcut-list div{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line-soft);font-size:11px;color:var(--muted)}kbd{font:10px var(--mono);border:1px solid var(--line);padding:3px 6px;border-radius:3px;color:#c0bacd;background:var(--surface-raised)}.about-challenge{font:10px/1.9 var(--mono);margin-top:22px;color:var(--faint)}.confirm-content{padding:22px 24px;color:var(--muted);font-size:12px;line-height:1.8}.test-dialog{width:720px}.test-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px;border-bottom:1px solid var(--line)}.test-summary{font:10px var(--mono);color:var(--muted)}.test-list{padding:6px 24px;max-height:48vh;overflow:auto}.test-row{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:start;padding:11px 0;border-bottom:1px solid var(--line-soft)}.test-number{font:9px var(--mono);color:var(--faint);padding-top:1px}.test-name{font-size:11px;color:#c6c3d0}.test-detail{font:9px/1.7 var(--mono);color:var(--muted);margin-top:5px;overflow-wrap:anywhere}.test-status{font:9px var(--mono);color:var(--faint);white-space:nowrap;padding-top:1px}.test-status.passed{color:var(--green)}.test-status.failed{color:var(--red)}.test-status.running{color:var(--accent)}.test-notice{padding:13px 24px;font-size:10px;color:var(--faint);line-height:1.8;border-top:1px solid var(--line)}.toast{position:fixed;bottom:42px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 35px);padding:12px 18px;display:flex;align-items:center;gap:9px;background:#26232f;border:1px solid #4c425d;border-radius:6px;color:#d6cee1;font-size:11px;box-shadow:0 6px 30px #0005;z-index:100;animation:panel-in .2s ease}.toast.error{border-color:#81464d;color:#f1b3ba}.toast svg{height:15px;width:15px;color:var(--accent)}
+    @keyframes reveal{from{opacity:0}to{opacity:1}}@keyframes terminal-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes panel-in{from{opacity:0;margin-top:5px}to{opacity:1;margin-top:0}}@keyframes dialog-in{from{opacity:0;transform:translateY(7px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes live-pulse{0%,100%{box-shadow:0 0 0 0 #79c7a000}50%{box-shadow:0 0 0 3px #79c7a012}}
+    dialog{margin:auto}.viewport:focus-visible{box-shadow:inset 0 0 0 1px #ae9afa45}.row-message{font-size:11.5px}.row-time{font-size:10.5px}.row-source{font-size:9.5px}
+    @media(min-width:1600px){:root{--row-columns:75px 125px 92px 180px minmax(0,1fr)}.row-message{font-size:12px}.row-source{font-size:10px}.log-row{font-size:12px}.row-time{font-size:11px}.app-header{height:104px;flex-basis:104px}.stats{padding-bottom:30px}}
+    @media(max-width:1150px){:root{--row-columns:54px 100px 69px 136px minmax(0,1fr)}.app-header{padding:0 21px}.stats{margin:0 21px;gap:10px}.stat{padding-left:13px}.stat-value{font-size:21px}.terminal{margin-left:21px;margin-right:21px}.connection{display:none}.level-filters{gap:12px}.filter-number{display:none}.tab-context{display:none}.header-actions{gap:13px}.inspector{position:absolute;right:0;top:0;bottom:0;z-index:7;box-shadow:-15px 0 35px #0003}.diagnostic-grid{gap:18px}.search-key{display:none}}
+    @media(max-width:850px){:root{--row-columns:44px 94px 66px 121px minmax(0,1fr)}.rail{width:50px;flex-basis:50px}.rail-button.active:before{left:-6px}.brand h1{font-size:21px}.brand h1 span{font-size:19px}.brand p{font-size:9px}.app-header{height:84px;flex-basis:84px;padding:0 17px}.header-actions{gap:10px}.runtime{display:none}.stats{margin:0 17px;grid-template-columns:repeat(5,1fr);padding-bottom:22px}.stat:nth-child(6),.stat:nth-child(7){display:none}.stat-value{font-size:20px}.stat-label{font-size:9px;gap:4px}.stat-note{font-size:8px}.stat-label svg{display:none}.terminal{margin:0 17px 12px}.tabs-right{gap:8px}.tabs-right .text-button span{display:none}.tools{padding-left:12px;padding-right:12px}.filter-caption{display:none}.level-filters{gap:11px}.filter-reset{font-size:9px}.filter-reset+.filter-reset{display:none}.follow-control{font-size:9px;gap:5px}.row-message{font-size:10px}.column-head,.log-row{padding-right:10px}.diagnostic-grid{grid-template-columns:repeat(2,1fr);gap:20px}.diagnostic-group:nth-child(3),.diagnostic-group:nth-child(4){display:none}.footer-right span:first-child{display:none}.terminal-bottom{padding:0 11px}.bottom-follow-state{display:none}.search-match-count{min-width:66px;font-size:9px}.search-line{gap:5px}.column-head kbd{display:none}}
+    @media(max-width:600px){:root{--row-columns:82px 59px minmax(0,1fr)}.rail{display:none}.app-header{height:76px;flex-basis:76px;padding:0 15px}.brand h1{font-size:20px}.brand h1 span{font-size:18px}.brand p{font-size:8px;margin-top:6px;max-width:235px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.header-divider{display:none}.header-actions{gap:5px}.header-actions>.icon-button{display:none}.header-actions .button{min-height:31px;padding:0 9px;font-size:10px}.stats{margin:0 15px;grid-template-columns:1.15fr 1.15fr 1fr 1fr;gap:8px;padding:9px 0 20px}.stat:nth-child(5){display:none}.stat{padding-left:11px}.stat-label{font-size:8px;white-space:nowrap;margin-bottom:9px}.stat-value{font-size:19px}.stat-value small{font-size:10px;margin-left:2px}.stat-note{font-size:7px;white-space:nowrap}.cap-track{width:23px}.terminal{margin:0 10px 9px;border-radius:6px}.terminal-tabs{height:43px;flex-basis:43px;padding:0 11px}.terminal-tab{font-size:10px;gap:6px}.tabs-right{gap:7px}.tabs-right>.toolbar-separator{display:none}.live-tag{font-size:8px;margin-left:0}.tools{padding:11px 10px 0}.search-box{height:34px;padding-left:9px;gap:6px}.search-box input{font-size:10px}.search-box input::placeholder{font-size:9px}.search-match-count{min-width:54px;font-size:8px;max-width:75px;overflow:hidden;text-overflow:ellipsis}.match-nav .icon-button{width:22px}.search-line{gap:4px}.search-box .icon-button{width:20px}.regex-button{width:23px;font-size:13px}.filter-line{height:41px;gap:7px}.level-filters{gap:10px}.level-filter{font-size:9px;gap:4px}.level-filter .level-check{height:10px;width:10px}.filter-reset{display:none}.follow-control{font-size:0;gap:0}.switch-track{width:24px}.row-number,.row-source,.column-number,.column-source{display:none}.log-row{padding-left:10px;padding-right:7px;border-left-width:2px}.column-head{padding-left:12px;padding-right:7px}.row-time{font-size:9px}.row-level{font-size:8px;gap:5px}.row-message{font-size:9.5px;padding-right:0}.column-head{font-size:8px;height:29px;flex-basis:29px}.row-empty{top:29px}.terminal-bottom{height:32px;flex-basis:32px;font-size:8px;padding:0 10px;gap:5px}.terminal-bottom .text-button{font-size:8px}.bottom-right{gap:5px}.bottom-right .status-dot{display:none}.app-footer{padding:0 14px;font-size:8px;height:23px;flex-basis:23px}.footer-right{gap:0}.footer-right span+span{border:0;padding:0}.footer-right span:nth-child(2){display:none}.diagnostics{padding:13px}.diagnostic-grid{gap:14px}.diagnostic-group dl{font-size:8px;gap:7px}.diagnostic-title{margin-bottom:12px}.diagnostic-title h2{font-size:10px}.health-text{font-size:8px}.inspector{width:min(330px,100%);flex-basis:auto}.dialog-header{padding:19px}.dialog-body{padding:5px 19px 17px}.dialog-footer{padding:13px 19px}.test-toolbar{padding:14px 17px}.test-list{padding:5px 17px}.test-row{grid-template-columns:21px 1fr auto;gap:7px}.test-name{font-size:10px}.test-notice{padding:12px 17px}.test-summary{font-size:9px}.test-toolbar .button{font-size:10px;padding:0 10px}}
+    @media(max-height:650px){.app-header{height:69px;flex-basis:69px}.stats{padding-top:2px;padding-bottom:16px}.stat-note{display:none}.stat-label{margin-bottom:7px}.terminal-tabs{height:39px;flex-basis:39px}.tools{padding-top:10px}.filter-line{height:37px}.diagnostics{padding-top:12px;padding-bottom:12px}.diagnostic-title{margin-bottom:10px}.diagnostic-group dl{gap:5px}.terminal{margin-bottom:9px}}
+    @media(max-width:850px){.diagnostics{max-height:230px;overflow:auto;flex-shrink:0}.diagnostic-group:nth-child(3),.diagnostic-group:nth-child(4){display:block}.brand{min-width:0}.brand p{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}}
+    @media(max-width:600px){.app-header{gap:8px}.brand{flex:1}.header-actions{flex-shrink:0;gap:5px}.header-actions>.icon-button{display:inline-flex;width:25px}.brand p{max-width:100%}.filter-reset{display:inline-flex;font-size:8px}.filter-reset+.filter-reset{display:inline-flex;margin-left:-4px}.level-filters{gap:8px}.diagnostics{max-height:220px}.dialog-footer{flex-wrap:wrap}}
+    @media(max-width:360px){.brand h1{font-size:18px;gap:7px}.brand h1 span{font-size:16px}.brand p{font-size:7.5px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}html[data-reduce-motion="true"] *,html[data-reduce-motion="true"] *:before,html[data-reduce-motion="true"] *:after{animation:none!important;transition:none!important}
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m5 7 5 5-5 5M13 17h6"/></symbol>
+    <symbol id="i-stream" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 14l4-5 4 3 5-7"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="m9.5 3-.7 2.2-2.2 1-2.2-.5-2 3.5L4 11v2l-1.6 1.8 2 3.5 2.2-.5 2.2 1 .7 2.2h4.1l.7-2.2 2.2-1 2.2.5 2-3.5-1.6-1.8v-2l1.6-1.8-2-3.5-2.2.5-2.2-1-.7-2.2z"/><circle cx="11.5" cy="12" r="3.2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></symbol>
+    <symbol id="i-latest" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zm0 5 9 5 9-5M3 18l9 5 9-5" transform="translate(0 -1)"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8v8H8zM8 1v3m8-3v3M8 20v3m8-3v3M1 8h3m-3 8h3M20 8h3m-3 8h3"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-8z"/></symbol>
+    <symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24"><path d="m12 3 10 18H2zM12 9v5m0 3h.01"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0M12 12l5-5M7 17h10"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-test" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v6l-6 10a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7 14h10"/><path d="m10 17 2 1 2-2"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4m0 3h.01"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V3H3v14h5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10"/></symbol>
+  </svg>
+
+  <div class="app" id="app">
+    <nav class="rail" aria-label="Workspace navigation">
+      <div class="rail-logo" title="LogStream 50K"><svg class="icon"><use href="#i-terminal"/></svg></div>
+      <button class="rail-button active" id="nav-stream" title="Live stream" aria-label="Live stream"><svg class="icon"><use href="#i-stream"/></svg></button>
+      <button class="rail-button" id="nav-search" title="Search logs (Ctrl K)" aria-label="Search logs"><svg class="icon"><use href="#i-search"/></svg></button>
+      <button class="rail-button" id="nav-diagnostics" title="Performance diagnostics" aria-label="Toggle performance diagnostics"><svg class="icon"><use href="#i-chart"/></svg></button>
+      <button class="rail-button" id="nav-tests" title="Native test suite" aria-label="Open native test suite"><svg class="icon"><use href="#i-test"/></svg></button>
+      <div class="rail-spacer"></div>
+      <button class="rail-button" id="nav-help" title="Keyboard shortcuts & about" aria-label="Keyboard shortcuts and about"><svg class="icon"><use href="#i-help"/></svg></button>
+      <button class="rail-button" id="nav-settings" title="Terminal settings" aria-label="Terminal settings"><svg class="icon"><use href="#i-settings"/></svg></button>
+      <div class="rail-bottom" title="Local workspace">LS</div>
+    </nav>
+
+    <main class="workspace">
+      <header class="app-header">
+        <div class="brand"><h1>LOGSTREAM <span>50K</span></h1><p>High-Performance Virtualized Log Intelligence Terminal</p></div>
+        <div class="header-actions">
+          <div class="connection"><span class="status-dot" id="connection-dot"></span><span id="connection-text">Initializing generator</span></div>
+          <div class="runtime mono" title="Session runtime"><svg class="icon"><use href="#i-clock"/></svg><span id="runtime">00:00:00</span></div>
+          <span class="header-divider"></span>
+          <button class="icon-button" id="header-settings" title="Terminal settings" aria-label="Terminal settings"><svg class="icon"><use href="#i-settings"/></svg></button>
+          <button class="button primary" id="pause-stream" disabled><svg class="icon"><use id="pause-icon" href="#i-pause"/></svg><span id="pause-label">Pause stream</span></button>
+        </div>
+      </header>
+
+      <section class="stats" aria-label="Live statistics">
+        <div class="stat"><div class="stat-label"><svg class="icon"><use href="#i-layers"/></svg>Total logs</div><div class="stat-value" id="stat-total">0</div><div class="stat-note">Records in memory</div></div>
+        <div class="stat"><div class="stat-label"><svg class="icon"><use href="#i-filter"/></svg>Filtered logs</div><div class="stat-value" id="stat-filtered">0</div><div class="stat-note" id="filter-note">All severity levels</div></div>
+        <div class="stat"><div class="stat-label"><svg class="icon"><use href="#i-box"/></svg>Rendered nodes</div><div class="stat-value"><span class="accent" id="stat-dom">0</span><small>/ 60</small></div><div class="stat-note"><span class="cap-track"><i id="cap-progress"></i></span>Hard cap enforced</div></div>
+        <div class="stat"><div class="stat-label"><svg class="icon"><use href="#i-bolt"/></svg>Incoming rate</div><div class="stat-value"><span id="stat-rate">0</span><small>logs/s</small></div><div class="stat-note"><span class="status-dot" id="rate-dot"></span><span id="rate-note">Starting stream</span></div></div>
+        <div class="stat"><div class="stat-label"><svg class="icon"><use href="#i-error"/></svg>Errors</div><div class="stat-value"><span class="red" id="stat-errors">0</span></div><div class="stat-note">ERROR severity</div></div>
+        <div class="stat"><div class="stat-label"><svg class="icon"><use href="#i-warning"/></svg>Warnings</div><div class="stat-value"><span class="amber" id="stat-warnings">0</span></div><div class="stat-note">WARN severity</div></div>
+        <div class="stat"><div class="stat-label"><svg class="icon"><use href="#i-gauge"/></svg>Render time</div><div class="stat-value"><span class="green" id="stat-render">0.00</span><small>ms</small></div><div class="stat-note"><span class="status-dot" id="health-dot"></span><span id="health-label">Awaiting render</span></div></div>
+      </section>
+
+      <section class="terminal" aria-label="Live log terminal" aria-busy="true" id="terminal">
+        <div class="terminal-tabs">
+          <div class="tabs-left"><div class="terminal-tab"><svg class="icon"><use href="#i-stream"/></svg>Live stream<span class="live-tag" id="live-tag"><span class="status-dot live" id="live-dot"></span><span id="live-label">LIVE</span></span></div><span class="tab-context">local / development</span></div>
+          <div class="tabs-right">
+            <button class="text-button" id="clear-logs" title="Clear logs" disabled><svg class="icon"><use href="#i-trash"/></svg><span>Clear</span></button>
+            <span class="toolbar-separator"></span>
+            <div class="menu-wrap"><button class="text-button" id="export-button" aria-haspopup="menu" aria-expanded="false" title="Export filtered logs" disabled><svg class="icon"><use href="#i-download"/></svg><span>Export</span><svg class="icon" style="width:10px"><use href="#i-down"/></svg></button><div class="dropdown" id="export-menu" role="menu" hidden><button role="menuitem" data-export="json">Export as JSON<small>Structured, complete records</small></button><button role="menuitem" data-export="txt">Export as plain text<small>One log record per line</small></button></div></div>
+            <span class="toolbar-separator"></span>
+            <button class="icon-button" id="diagnostics-toggle" title="Toggle diagnostics (D)" aria-label="Toggle diagnostics" aria-expanded="false"><svg class="icon"><use href="#i-chart"/></svg></button>
+          </div>
+        </div>
+
+        <div class="tools">
+          <div class="search-line">
+            <div class="search-box" id="search-box"><svg class="icon"><use href="#i-search"/></svg><input id="search-input" type="text" placeholder="Search logs by message, source, or keyword..." aria-label="Search all filtered logs" autocomplete="off" spellcheck="false" maxlength="256"><span class="search-key">Ctrl K</span><button class="icon-button" id="clear-search" aria-label="Clear search" title="Clear search" hidden><svg class="icon" style="width:12px"><use href="#i-close"/></svg></button><button class="regex-button" id="regex-toggle" title="Regular expression mode" aria-label="Regular expression mode" aria-pressed="false">.*</button></div>
+            <div class="search-match-count" id="search-count" aria-live="polite">Find in stream</div>
+            <div class="match-nav"><button class="icon-button" id="previous-match" title="Previous match (Shift Enter)" aria-label="Previous match" disabled><svg class="icon"><use href="#i-up"/></svg></button><button class="icon-button" id="next-match" title="Next match (Enter)" aria-label="Next match" disabled><svg class="icon"><use href="#i-down"/></svg></button></div>
+          </div>
+          <div class="search-error" id="search-error" role="alert" hidden></div>
+          <div class="filter-line">
+            <div class="level-filters" role="group" aria-label="Severity filters">
+              <span class="filter-caption">LEVELS</span>
+              <button class="level-filter" data-level="INFO" style="--level-color:var(--blue)" aria-pressed="true"><span class="level-check"></span>INFO<span class="filter-number" id="count-info">0</span></button>
+              <button class="level-filter" data-level="WARN" style="--level-color:var(--amber)" aria-pressed="true"><span class="level-check"></span>WARN<span class="filter-number" id="count-warn">0</span></button>
+              <button class="level-filter" data-level="ERROR" style="--level-color:var(--red)" aria-pressed="true"><span class="level-check"></span>ERROR<span class="filter-number" id="count-error">0</span></button>
+              <button class="level-filter" data-level="DEBUG" style="--level-color:#8c8e9e" aria-pressed="true"><span class="level-check"></span>DEBUG<span class="filter-number" id="count-debug">0</span></button>
+              <button class="filter-reset" id="select-all" title="Select all severity levels">All</button><button class="filter-reset" id="select-none" title="Clear all severity filters">None</button>
+            </div>
+            <button class="follow-control" id="follow-toggle" role="switch" aria-checked="true" title="Toggle automatic following (F)"><span class="switch-track"></span><span>Auto-follow</span></button>
+          </div>
+        </div>
+
+        <div class="terminal-content">
+          <div class="terminal-table" id="terminal-table">
+            <div class="column-head" aria-hidden="true"><span class="column-number">#</span><span>TIME <span id="time-zone-label">UTC</span></span><span>LEVEL</span><span class="column-source">SOURCE</span><span>MESSAGE<kbd>Click a row to inspect</kbd></span></div>
+            <div class="viewport" id="viewport" tabindex="0" role="region" aria-label="Virtualized log records. Use arrow keys, Page Up, Page Down, Home, and End to scroll."><div class="virtual-spacer" id="spacer"><div class="row-layer" id="row-layer"></div></div></div>
+            <div class="row-empty" id="empty-state"><div class="empty-icon"><svg class="icon"><use href="#i-terminal"/></svg></div><h2 id="empty-title">Preparing your stream</h2><p id="empty-description">Loading 50,000 records. Keeping the DOM light.</p><div id="loading-progress"><div class="loading-track"><div id="loading-fill"></div></div><div class="loading-count" id="loading-count">0 / 50,000 records</div></div><button class="button ghost" id="empty-reset" hidden>Show all levels</button></div>
+            <button class="jump-latest" id="jump-latest" hidden><svg class="icon"><use href="#i-latest"/></svg>Jump to latest<small id="unseen-count" hidden>0 new</small></button>
+          </div>
+          <aside class="inspector" id="inspector" aria-label="Log record details" hidden><div class="panel-heading"><h2>Record inspector</h2><button class="icon-button" id="close-inspector" aria-label="Close record inspector"><svg class="icon"><use href="#i-close"/></svg></button></div><dl><dt>Record ID</dt><dd id="detail-id"></dd><dt>Timestamp</dt><dd id="detail-time"></dd><dt>Severity</dt><dd id="detail-level"></dd><dt>Source</dt><dd id="detail-source"></dd></dl><h3>FULL MESSAGE</h3><pre id="detail-message"></pre><button class="button ghost" id="copy-record"><svg class="icon"><use href="#i-copy"/></svg>Copy record JSON</button></aside>
+        </div>
+
+        <section class="diagnostics" id="diagnostics" aria-label="Virtualization diagnostics" hidden>
+          <div class="diagnostic-title"><h2><svg class="icon" style="width:14px;height:14px;color:var(--accent)"><use href="#i-box"/></svg>Virtualizer diagnostics</h2><span class="health-text" id="diagnostic-health">Waiting for first render</span></div>
+          <div class="diagnostic-grid">
+            <div class="diagnostic-group"><h3>RENDERING</h3><dl><dt>Active / max observed</dt><dd id="diag-pool">0 / 0</dd><dt>Hard DOM ceiling</dt><dd class="good">60 nodes</dd><dt>Last / average render</dt><dd id="diag-timing">0 / 0 ms</dd><dt>Virtual range</dt><dd id="diag-range">0 - 0</dd><dt>Row height / overscan</dt><dd id="diag-geometry">32 px / 4</dd></dl></div>
+            <div class="diagnostic-group"><h3>DATA & STREAM</h3><dl><dt>INFO / DEBUG</dt><dd id="diag-info-debug">0 / 0</dd><dt>WARN / ERROR</dt><dd id="diag-warn-error">0 / 0</dd><dt>Total received live</dt><dd id="diag-received">0</dd><dt>Incoming / state</dt><dd id="diag-stream">0 / starting</dd><dt>Session runtime</dt><dd id="diag-runtime">00:00:00</dd></dl></div>
+            <div class="diagnostic-group"><h3>SCROLL GEOMETRY</h3><dl><dt>Logical scroll offset</dt><dd id="diag-offset">0 px</dd><dt>Logical content height</dt><dd id="diag-height">0 px</dd><dt>Viewport / scroll scale</dt><dd id="diag-viewport">0 px / 1x</dd><dt>Auto-follow</dt><dd id="diag-follow">Pinned to latest</dd><dt>Last scroll operation</dt><dd id="diag-intent">Initialize</dd></dl></div>
+            <div class="diagnostic-group"><h3>SEARCH INDEX</h3><dl><dt>Active keyword</dt><dd id="diag-query">None</dd><dt>Matching records</dt><dd id="diag-matches">0</dd><dt>Current match</dt><dd id="diag-current">None</dd><dt>Regex mode</dt><dd id="diag-regex">Off</dd><dt>Index state</dt><dd id="diag-index">Ready</dd></dl></div>
+          </div>
+        </section>
+        <div class="terminal-bottom"><span class="range" id="visible-range">Initializing records...</span><div class="bottom-right"><span class="bottom-follow-state"><span class="status-dot" id="bottom-follow-dot"></span><span id="follow-state">Following live stream</span></span><button class="text-button" id="bottom-diagnostics">Diagnostics<svg class="icon"><use id="diagnostics-chevron" href="#i-up"/></svg></button></div></div>
+      </section>
+      <footer class="app-footer"><div class="footer-left"><span class="status-dot" id="footer-dot"></span><span id="footer-status">Connecting local generator</span></div><div class="footer-right"><span><b>SCRIPT_WARS.OS</b> / CHALLENGE 04</span><span>Vanilla JavaScript</span><span>v2026.1</span></div></footer>
+    </main>
+  </div>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <div class="dialog-header"><div><h2 id="settings-title">Terminal settings</h2><p>Your workspace, tuned to your workflow.</p></div><button class="icon-button" data-close-dialog aria-label="Close settings"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <div class="dialog-body">
+      <div class="setting"><div><strong>Appearance</strong><p>A little less light. A lot more focus.</p></div><select id="setting-theme" aria-label="Appearance"><option value="obsidian">Obsidian</option><option value="carbon">Carbon</option></select></div>
+      <div class="setting"><div><strong>Row density</strong><p>Geometry adapts to keep the 60-node limit.</p></div><select id="setting-density" aria-label="Row density"><option value="26">Compact</option><option value="32">Comfortable</option><option value="38">Spacious</option></select></div>
+      <div class="setting"><div><strong>Timestamp timezone</strong><p>Full ISO timestamps remain in the inspector.</p></div><select id="setting-timezone" aria-label="Timestamp timezone"><option value="UTC">UTC</option><option value="local">Local time</option></select></div>
+      <div class="setting"><div><strong>Bottom threshold</strong><p>Distance in logical pixels to rejoin the tail.</p></div><input id="setting-threshold" type="number" min="2" max="128" step="1" aria-label="Bottom threshold in pixels"></div>
+      <div class="setting"><div><strong>Highlight search matches</strong><p>Always rendered as safe text nodes.</p></div><input id="setting-highlights" type="checkbox" aria-label="Highlight search matches"></div>
+      <div class="setting"><div><strong>Reduce motion</strong><p>Also respects your system preference.</p></div><input id="setting-motion" type="checkbox" aria-label="Reduce motion"></div>
+      <button class="text-button" id="settings-help"><svg class="icon"><use href="#i-keyboard"/></svg>Keyboard shortcuts & about</button>
+    </div>
+    <div class="dialog-footer"><button class="text-button" id="settings-tests"><svg class="icon"><use href="#i-test"/></svg>Open test suite</button><button class="button primary" data-close-dialog>Save & close</button></div>
+  </dialog>
+  <dialog id="help-dialog" aria-labelledby="help-title"><div class="dialog-header"><div><h2 id="help-title">Less clicking. More debugging.</h2><p>Everything you need to move through the stream.</p></div><button class="icon-button" data-close-dialog aria-label="Close help"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="dialog-body"><div class="shortcut-list"><div><span>Focus search</span><kbd>Ctrl / Cmd K</kbd></div><div><span>Next / previous match (wraps)</span><kbd>Enter / Shift Enter</kbd></div><div><span>Pause / resume stream</span><kbd>Space</kbd></div><div><span>Jump to latest</span><kbd>G</kbd></div><div><span>Toggle auto-follow</span><kbd>F</kbd></div><div><span>Toggle diagnostics</span><kbd>D</kbd></div><div><span>Open this guide</span><kbd>?</kbd></div></div><p class="about-challenge">LOGSTREAM 50K / 2026.1<br>SCRIPT_WARS.OS 2026 / CHALLENGE 04<br>50,000 initial records. 25 records per second.<br>60 DOM rows. No virtualization libraries.<br><a href="README.md" target="_blank" rel="noopener">Read the implementation notes</a></p></div><div class="dialog-footer"><button class="button ghost" id="help-tests"><svg class="icon"><use href="#i-test"/></svg>Run native tests</button><button class="button primary" data-close-dialog>Back to stream</button></div></dialog>
+  <dialog id="clear-dialog" aria-labelledby="clear-title"><div class="dialog-header"><div><h2 id="clear-title">Clear this log session?</h2><p>A clean slate for your next investigation.</p></div></div><div class="confirm-content">This removes all records currently in memory. Your filters and search are preserved. If the stream is live, new logs will keep arriving. This cannot be undone.</div><div class="dialog-footer"><button class="button ghost" data-close-dialog>Keep logs</button><button class="button danger" id="confirm-clear">Clear all logs</button></div></dialog>
+  <dialog id="test-dialog" class="test-dialog" aria-labelledby="test-title"><div class="dialog-header"><div><h2 id="test-title">Trust the numbers.</h2><p>20 native checks. Real data. The actual rendering engine.</p></div><button class="icon-button" id="close-tests" aria-label="Close test suite"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="test-toolbar"><span class="test-summary" id="test-summary">20 checks ready. Not run.</span><button class="button primary" id="run-tests"><svg class="icon"><use href="#i-play"/></svg>Run all checks</button></div><div class="test-list" id="test-list"></div><div class="test-notice">Tests temporarily pause the stream and use an isolated 50K fixture in the production store. Your session is restored afterward. Resize checks simulate geometry; endurance uses accelerated ingestion, not a multi-hour soak.</div><div class="dialog-footer"><button class="button ghost" id="download-report" disabled><svg class="icon"><use href="#i-download"/></svg>Download report</button><button class="button ghost" id="close-tests-bottom">Close</button></div></dialog>
+  <div class="toast" id="toast" role="status" hidden><svg class="icon"><use id="toast-icon" href="#i-check"/></svg><span id="toast-text"></span></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const CONFIG = Object.freeze({ INITIAL_COUNT: 50000, RATE: 25, TICK_MS: 200, MAX_DOM_ROWS: 60, OVERSCAN: 4, MAX_SCROLL_HEIGHT: 16000000, BATCH_SIZE: 2000, REGEX_TIMEOUT: 300, REGEX_MAX_LENGTH: 128, REGEX_TEXT_LIMIT: 8192 });
+    const LEVELS = ['INFO', 'WARN', 'ERROR', 'DEBUG'];
+    const $ = id => document.getElementById(id);
+    const format = value => Math.round(value).toLocaleString('en-US');
+    const compact = value => value >= 1000 ? (value / 1000).toFixed(value >= 10000 ? 0 : 1) + 'k' : String(value);
+    const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+    const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const lowerBound = (array, value) => { let lo = 0, hi = array.length; while (lo < hi) { const mid = (lo + hi) >>> 1; if (array[mid] < value) lo = mid + 1; else hi = mid; } return lo; };
+    const dom = Object.fromEntries(['viewport','spacer','row-layer','search-input','search-error','search-count','search-box','empty-state','empty-title','empty-description','empty-reset','loading-progress','jump-latest','unseen-count','diagnostics','inspector'].map(id => [id.replace(/-([a-z])/g, (_, c) => c.toUpperCase()), $(id)]));
+
+    const DEFAULT_PREFS = { theme: 'obsidian', density: 32, timezone: 'UTC', threshold: 24, highlights: true, reduceMotion: false, levels: LEVELS };
+    function loadPreferences() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('logstream-preferences') || '{}');
+        return { theme: raw.theme === 'carbon' ? 'carbon' : 'obsidian', density: [26,32,38].includes(Number(raw.density)) ? Number(raw.density) : 32, timezone: raw.timezone === 'local' ? 'local' : 'UTC', threshold: clamp(Number(raw.threshold) || 24,2,128), highlights: raw.highlights !== false, reduceMotion: raw.reduceMotion === true, levels: Array.isArray(raw.levels) ? raw.levels.filter(level => LEVELS.includes(level)) : [...LEVELS] };
+      } catch { return { ...DEFAULT_PREFS, levels: [...LEVELS] }; }
+    }
+    const preferences = loadPreferences();
+    function savePreferences() { try { localStorage.setItem('logstream-preferences', JSON.stringify(preferences)); } catch { /* Storage may be unavailable in private or sandboxed contexts. */ } }
+
+    function createResourceScope() {
+      const controller = new AbortController(), intervals = new Set(), timeouts = new Set(), frames = new Set(), observers = new Set();
+      let disposed = false;
+      return {
+        on(target, event, handler, options = {}) { target.addEventListener(event, handler, { ...options, signal: controller.signal }); },
+        interval(fn, ms) { const id = setInterval(fn, ms); intervals.add(id); return id; },
+        clearInterval(id) { clearInterval(id); intervals.delete(id); },
+        timeout(fn, ms) { const id = setTimeout(() => { timeouts.delete(id); if (!disposed) fn(); }, ms); timeouts.add(id); return id; },
+        clearTimeout(id) { clearTimeout(id); timeouts.delete(id); },
+        frame(fn) { const id = requestAnimationFrame(time => { frames.delete(id); if (!disposed) fn(time); }); frames.add(id); return id; },
+        cancelFrame(id) { cancelAnimationFrame(id); frames.delete(id); },
+        observe(observer) { observers.add(observer); return observer; },
+        destroy() { disposed = true; controller.abort(); intervals.forEach(clearInterval); timeouts.forEach(clearTimeout); frames.forEach(cancelAnimationFrame); observers.forEach(observer => observer.disconnect()); intervals.clear(); timeouts.clear(); frames.clear(); observers.clear(); },
+        get disposed() { return disposed; },
+        get resourceCount() { return intervals.size + timeouts.size + frames.size + observers.size; }
+      };
+    }
+
+    /* Adapter contract: initialize(), createBatch(count, {live}), destroy().
+       Replace only this adapter when integrating an externally supplied generator. */
+    function initializeGenerator(seed = 202604) {
+      let randomState = seed >>> 0, serial = 0;
+      const epoch = Date.now() - CONFIG.INITIAL_COUNT * 40;
+      const random = () => { randomState ^= randomState << 13; randomState ^= randomState >>> 17; randomState ^= randomState << 5; return (randomState >>> 0) / 4294967296; };
+      const sources = [
+        ['AUTH_SERVICE', ['Session authenticated for user_{user} in {ms}ms','Token refreshed successfully for session s_{request}'], ['Login rate approaching threshold for 10.0.2.{host}','Token expiry imminent for session s_{request}'], ['Authentication failed: invalid credentials for user_{user}','OAuth provider timeout after {slow}ms; retry scheduled'], ['Validating access token; issuer=logstream.local','Permission check completed: scope=read:logs user={user}']],
+        ['DATABASE', ['Query executed successfully in {ms}ms; rows={rows}','Connection acquired from pool; active={active}/50'], ['Slow query detected: execution time {slow}ms exceeds 500ms','Connection pool usage at 86%; scaling recommended'], ['Query timeout after {slow}ms on replica db-02','Deadlock detected on transactions; rolling back tx_{request}'], ['Preparing statement: SELECT * FROM events WHERE id = {request}','Transaction committed; isolation=READ_COMMITTED']],
+        ['API_GATEWAY', ['GET /api/v1/users 200 OK - {ms}ms','POST /api/v1/events 201 Created - {ms}ms'], ['Rate limit approaching for client 10.0.2.{host}','Upstream response slow: GET /api/v1/reports took {slow}ms'], ['Upstream connection failed: service unavailable (503)','Request timeout: POST /api/v1/checkout after {slow}ms'], ['Request routed to upstream api-node-0{active}','Request headers validated; trace_id=tr_{request}']],
+        ['PAYMENT_SERVICE', ['Payment processed successfully; transaction=txn_{request}','Invoice generated for account acct_{user}'], ['Payment retry attempt 2/3 for transaction txn_{request}','Webhook delivery delayed; queue depth={rows}'], ['Payment authorization failed: processor returned 502','Transaction txn_{request} declined: insufficient funds'], ['Verifying payment signature; provider=stripe','Idempotency key validated: pay_{request}']],
+        ['USER_SERVICE', ['User profile updated successfully; user_id={user}','GET /users/{user}/preferences completed in {ms}ms'], ['Profile sync delayed for user_{user}; retrying in 5s','Deprecated endpoint accessed: /api/v0/users/{user}'], ['Failed to retrieve profile for user_{user}: cache miss','User registration failed: duplicate email address'], ['Resolving user preferences from cache; user_id={user}','Feature flags evaluated: 12 enabled, 3 disabled']],
+        ['WORKER', ['Background job completed: job_{request} in {ms}ms','Batch processed successfully; records={rows}'], ['Job queue depth exceeded threshold; pending={rows}','Retrying job_{request}; attempt=2 backoff=2000ms'], ['Job execution failed: unhandled task exception','Worker heartbeat timeout: worker-0{active} unresponsive'], ['Polling task queue; available slots={active}','Scheduled cleanup task; next_run=+60s']],
+        ['CACHE_SERVICE', ['Cache updated: key=user:{user}:profile; ttl=3600s','Cache hit for session s_{request}; latency=1ms'], ['Cache memory usage at 82%; eviction policy=LRU','Elevated cache miss rate detected; hit_ratio=0.76'], ['Redis connection refused at cache-02:6379','Cache write failed: memory limit reached'], ['Cache lookup completed: key=config:feature_flags','Evicting expired keys; removed={rows}']],
+        ['SYSTEM', ['Health check passed; all services operational','Service discovery updated; healthy_nodes=12'], ['Memory utilization increased to 78%; monitoring','CPU load average elevated: 3.24, 2.81, 2.15'], ['Service health check failed: dependency unavailable','Process exited unexpectedly; restarting instance-0{active}'], ['Collecting runtime metrics; heap_used=128MB','Garbage collection completed in {ms}ms']],
+        ['NETWORK', ['TLS connection established with api.internal:443','DNS resolution completed for service.local in {ms}ms'], ['Packet loss detected on eth0; loss_rate=1.2%','Connection latency elevated: p99={slow}ms'], ['Connection reset by peer: 10.0.2.{host}:8080','DNS lookup failed: temporary resolution error'], ['TCP keepalive received from 10.0.2.{host}','Network interface stats collected; rx={rows}KB']],
+        ['STORAGE', ['Object uploaded successfully: reports/2026/{request}.json','Snapshot created; volume=vol-0{active} size=128MB'], ['Disk utilization at 81%; cleanup recommended','Storage write latency elevated; p95={slow}ms'], ['Object retrieval failed: key not found in bucket','Volume mount failed: permission denied on /data'], ['Checking object integrity; checksum verified','Storage compaction complete; reclaimed={rows}KB']]
+      ];
+      return {
+        initialize() { return this; },
+        createBatch(count, { live = false } = {}) {
+          const batch = [], liveStart = Date.now() - Math.max(0,count - 1) * 40;
+          for (let i = 0; i < count; i++) {
+            const n = ++serial, pick = random(), levelIndex = pick < .62 ? 0 : pick < .75 ? 1 : pick < .81 ? 2 : 3;
+            const source = sources[Math.floor(random() * sources.length)];
+            const values = { user: 1000 + Math.floor(random()*9000), ms: 2 + Math.floor(random()*95), slow: 500 + Math.floor(random()*4500), request: String(n).padStart(6,'0'), host: 10 + Math.floor(random()*240), rows: 10 + Math.floor(random()*990), active: 1 + Math.floor(random()*9) };
+            const templates = source[levelIndex + 1], template = templates[Math.floor(random()*templates.length)];
+            batch.push({ id: 'log-' + String(n).padStart(9,'0'), timestamp: new Date(live ? liveStart + i*40 : epoch + (n-1)*40).toISOString(), level: LEVELS[levelIndex], source: source[0], message: template.replace(/\{(\w+)\}/g, (_, key) => String(values[key])) });
+          }
+          return batch;
+        },
+        destroy() {}
+      }.initialize();
+    }
+
+    const generator = initializeGenerator();
+    const store = { logs: [], texts: [], counts: { INFO:0, WARN:0, ERROR:0, DEBUG:0 }, received:0, initialLoaded:0 };
+    const state = { ready:false, destroyed:false, live:false, follow:true, allowFollow:true, unseen:0, desiredLevels:new Set(preferences.levels), activeLevels:new Set(preferences.levels), filteredIndices:[], matchPositions:[], currentMatch:-1, activeSearch:null, regexMode:false, searchRevision:0, indexRevision:0, rebuildToken:0, loadToken:0, rebuilding:false, rowHeight:preferences.density, viewportHeight:1, scrollScale:1, logicalHeight:0, range:{start:0,end:0,first:0,lastVisible:0,count:0}, lastOffset:0, scrollOperation:'initialize', unpinReason:'', maxDOM:0, domViolation:null, lastRender:0, averageRender:0, renderSamples:[], runtimeStart:performance.now(), rateSamples:[], rateStarted:0, isTesting:false, selectedIndex:-1 };
+    let scope, streamTimer = null, streamLastTick = 0, streamCredit = 0, renderFrame = 0, resizeFrame = 0, searchTimer = 0, toastTimer = 0, programmaticScroll = null, operationSerial = 0;
+    const intent = { until:0, direction:0, touchY:0, pointer:false };
+    const rowPool = [];
+    const downloadURLs = new Set();
+    const regexHighlights = new Map(), regexHighlightsPending = new Set();
+    let regexWorker = null, workerURL = null, workerSequence = 0;
+    const regexRequests = new Map();
+
+    const searchableText = record => `${record.timestamp} ${record.level} ${record.source} ${record.id} ${record.message}`;
+    function updateLogStore(records, incoming = true) {
+      for (const record of records) { store.logs.push(record); store.texts.push(searchableText(record)); store.counts[record.level]++; }
+      if (incoming) store.received += records.length;
+    }
+    async function loadInitialLogs() {
+      const token = ++state.loadToken;
+      for (let count = store.logs.length; count < CONFIG.INITIAL_COUNT; count += CONFIG.BATCH_SIZE) {
+        if (state.destroyed || token !== state.loadToken) return;
+        const batch = generator.createBatch(Math.min(CONFIG.BATCH_SIZE, CONFIG.INITIAL_COUNT-count));
+        updateLogStore(batch, false);
+        $('loading-fill').style.width = ((count + batch.length)/CONFIG.INITIAL_COUNT*100) + '%';
+        $('loading-count').textContent = format(count + batch.length) + ' / 50,000 records';
+        await nextFrame();
+      }
+      if (state.destroyed || token !== state.loadToken) return;
+      store.initialLoaded = store.logs.length;
+      state.activeLevels = new Set(state.desiredLevels);
+      state.filteredIndices = [];
+      for (let i = 0; i < store.logs.length; i++) if (state.activeLevels.has(store.logs[i].level)) state.filteredIndices.push(i);
+      state.ready = true;
+      $('terminal').setAttribute('aria-busy','false');
+      ['pause-stream','clear-logs','export-button','run-tests'].forEach(id => $(id).disabled = false);
+      dom.loadingProgress.hidden = true;
+      resizeVirtualizer();
+      jumpToLatest();
+      startStream();
+      updateStatistics();
+      if (dom.searchInput.value) performSearch();
+    }
+
+    function calculateRowHeight(height = state.viewportHeight) {
+      return Math.max(preferences.density, Math.ceil((Math.max(1,height)+1)/(CONFIG.MAX_DOM_ROWS - 2*CONFIG.OVERSCAN - 1)));
+    }
+    function calculateContentHeight() { return state.filteredIndices.length * state.rowHeight; }
+    function logicalScrollOffset() { return dom.viewport.scrollTop * state.scrollScale; }
+    function maxLogicalOffset() { return Math.max(0, state.logicalHeight - state.viewportHeight); }
+    function calculateScrollOffset(filteredPosition) { return clamp(filteredPosition * state.rowHeight, 0, maxLogicalOffset()); }
+    function getVisibleRange(offset = logicalScrollOffset(), height = state.viewportHeight, rowHeight = state.rowHeight, count = state.filteredIndices.length) {
+      if (!count) return { start:0,end:0,count:0,first:0,lastVisible:0 };
+      const first = clamp(Math.floor(offset/rowHeight),0,count-1);
+      const lastVisible = Math.min(count,Math.ceil((offset+height)/rowHeight));
+      const start = Math.max(0,first-CONFIG.OVERSCAN);
+      const end = Math.min(count,lastVisible+CONFIG.OVERSCAN,start+CONFIG.MAX_DOM_ROWS);
+      return { start,end,count:Math.max(0,end-start),first,lastVisible };
+    }
+    function updateSpacer() {
+      const oldScale = state.scrollScale, oldOffset = logicalScrollOffset();
+      state.logicalHeight = calculateContentHeight();
+      const physicalHeight = Math.min(state.logicalHeight, CONFIG.MAX_SCROLL_HEIGHT);
+      state.scrollScale = state.logicalHeight > state.viewportHeight && physicalHeight > state.viewportHeight ? (state.logicalHeight-state.viewportHeight)/(physicalHeight-state.viewportHeight) : 1;
+      dom.spacer.style.height = physicalHeight + 'px';
+      if (oldScale !== state.scrollScale) setProgrammaticScroll(oldOffset,'scale adjustment');
+    }
+    function setProgrammaticScroll(logicalOffset, reason = 'programmatic') {
+      const expected = clamp(logicalOffset,0,maxLogicalOffset())/state.scrollScale;
+      programmaticScroll = { id:++operationSerial, expected, expires:performance.now()+220, reason };
+      state.scrollOperation = reason;
+      dom.viewport.scrollTop = expected;
+      state.lastOffset = logicalScrollOffset();
+    }
+    function resizeVirtualizer() {
+      if (!state.ready || state.destroyed) return;
+      const logicalRow = state.lastOffset/state.rowHeight;
+      state.viewportHeight = Math.max(1,dom.viewport.clientHeight);
+      state.rowHeight = calculateRowHeight();
+      document.documentElement.style.setProperty('--row-h',state.rowHeight+'px');
+      updateSpacer();
+      setProgrammaticScroll(state.follow ? maxLogicalOffset() : logicalRow*state.rowHeight,'resize');
+      renderGeometryChange();
+    }
+    function scheduleResize() { if (!resizeFrame && !state.destroyed) resizeFrame = scope.frame(() => { resizeFrame = 0; resizeVirtualizer(); }); }
+    function scheduleRender() { if (!renderFrame && !state.destroyed && state.ready) renderFrame = scope.frame(() => { renderFrame = 0; renderVirtualRows(); }); }
+    function renderGeometryChange() { if (renderFrame) { scope.cancelFrame(renderFrame); renderFrame = 0; } renderVirtualRows(); }
+    function assertDOMLimit() {
+      const count = document.querySelectorAll('.log-row').length;
+      if (count > 60) throw new Error(`DOM LIMIT VIOLATION: ${count} log rows`);
+      return count;
+    }
+    function verifyDOMLimit() {
+      const count = document.querySelectorAll('.log-row').length;
+      state.maxDOM = Math.max(state.maxDOM,count);
+      try { return assertDOMLimit(); }
+      catch (error) {
+        state.domViolation = error.message;
+        document.querySelectorAll('.log-row').forEach((row,index) => { if (index >= CONFIG.MAX_DOM_ROWS) row.remove(); });
+        for (let i = rowPool.length-1; i >= 0; i--) if (!rowPool[i].isConnected) rowPool.splice(i,1);
+        reportError(error.message + '. Recovered to the safe pool.');
+        return assertDOMLimit();
+      }
+    }
+    function recycleRow() {
+      if (rowPool.length >= CONFIG.MAX_DOM_ROWS || document.querySelectorAll('.log-row').length >= CONFIG.MAX_DOM_ROWS) throw new Error('Row pool capacity reached');
+      const row = document.createElement('div');
+      row.className = 'log-row';
+      row.setAttribute('role','button'); row.tabIndex = -1;
+      const refs = {};
+      for (const name of ['number','time','level','source','message']) { const element = document.createElement('span'); element.className = 'row-'+name; row.appendChild(element); refs[name] = element; }
+      row._refs = refs;
+      row._recordId = null;
+      dom.rowLayer.appendChild(row);
+      return row;
+    }
+    function literalRanges(text, term) {
+      const ranges = [], lower = text.toLowerCase();
+      for (let from = 0, index; ranges.length < 64 && (index=lower.indexOf(term,from)) !== -1; from = index+Math.max(1,term.length)) ranges.push([index,index+term.length]);
+      return ranges;
+    }
+    function highlightText(element, text, ranges) {
+      if (!ranges || !ranges.length || !preferences.highlights) { element.textContent = text; return; }
+      const fragment = document.createDocumentFragment(); let cursor = 0;
+      for (const [from,to] of ranges) {
+        if (from < cursor || to <= from || from >= text.length) continue;
+        if (from > cursor) fragment.appendChild(document.createTextNode(text.slice(cursor,from)));
+        const mark = document.createElement('mark'); mark.textContent = text.slice(from,to); fragment.appendChild(mark); cursor = to;
+      }
+      if (cursor < text.length) fragment.appendChild(document.createTextNode(text.slice(cursor)));
+      element.replaceChildren(fragment);
+    }
+    function formatTime(timestamp) {
+      if (preferences.timezone === 'UTC') return timestamp.slice(11,23);
+      const date = new Date(timestamp);
+      return [date.getHours(),date.getMinutes(),date.getSeconds()].map(n => String(n).padStart(2,'0')).join(':')+'.'+String(date.getMilliseconds()).padStart(3,'0');
+    }
+    function updateRowContent(row, filteredPosition) {
+      const originalIndex = state.filteredIndices[filteredPosition], record = store.logs[originalIndex];
+      const matchIndex = lowerBound(state.matchPositions,filteredPosition);
+      const matched = Boolean(state.activeSearch && state.matchPositions[matchIndex] === filteredPosition);
+      const current = matched && matchIndex === state.currentMatch;
+      const className = `log-row level-${record.level.toLowerCase()}${matched?' is-match':''}${current?' is-current-match':''}${state.selectedIndex===originalIndex?' is-selected':''}`;
+      if (row.className !== className) row.className = className;
+      if (row.dataset.index !== String(filteredPosition)) row.dataset.index = String(filteredPosition);
+      if (row.dataset.recordIndex !== String(originalIndex)) row.dataset.recordIndex = String(originalIndex);
+      if (row.dataset.id !== record.id) row.dataset.id = record.id;
+      const cached = regexHighlights.get(record.id);
+      if (row._recordId !== record.id || row._revision !== state.searchRevision || row._ranges !== cached) {
+        const fields = { time:formatTime(record.timestamp),level:record.level,source:record.source,message:record.message };
+        row._refs.number.textContent = String(originalIndex+1).padStart(6,'0');
+        for (const [name,text] of Object.entries(fields)) {
+          const ranges = state.activeSearch ? state.activeSearch.regex ? cached?.[name] : literalRanges(text,state.activeSearch.needle) : null;
+          highlightText(row._refs[name],text,ranges);
+        }
+        row._refs.time.title = record.timestamp;
+        row.setAttribute('aria-label',`${record.timestamp} ${record.level} ${record.source}: ${record.message}`);
+        row.title = 'Inspect '+record.id;
+        row._recordId = record.id; row._revision = state.searchRevision; row._ranges = cached;
+      }
+    }
+    function renderVirtualRows() {
+      if (!state.ready || state.destroyed) return;
+      const started = performance.now();
+      const physicalOffset = dom.viewport.scrollTop, logicalOffset = physicalOffset * state.scrollScale;
+      const range = getVisibleRange(logicalOffset); state.range = range;
+      while (rowPool.length > range.count) rowPool.pop().remove();
+      while (rowPool.length < Math.min(range.count,CONFIG.MAX_DOM_ROWS)) rowPool.push(recycleRow());
+      const windowY = range.start*state.rowHeight-logicalOffset+physicalOffset;
+      if (dom.rowLayer._y !== windowY) { dom.rowLayer.style.transform = `translate3d(0,${windowY}px,0)`; dom.rowLayer._y = windowY; }
+      for (let position = range.start; position < range.end; position++) {
+        const row = rowPool[position % rowPool.length];
+        const y = (position-range.start)*state.rowHeight;
+        if (row._y !== y) { row.style.transform = `translate3d(0,${y}px,0)`; row._y = y; }
+        updateRowContent(row,position);
+      }
+      verifyDOMLimit();
+      updateEmptyState();
+      $('visible-range').textContent = range.count ? `${format(range.first+1)} - ${format(range.lastVisible)} of ${format(state.filteredIndices.length)} logs` : '0 records to display';
+      recordRenderMetrics(performance.now()-started);
+      if (state.activeSearch?.regex && preferences.highlights) requestRegexHighlights();
+    }
+    function recordRenderMetrics(duration) {
+      state.lastRender = duration;
+      state.renderSamples.push(duration); if (state.renderSamples.length > 120) state.renderSamples.shift();
+      state.averageRender = state.renderSamples.reduce((sum,n) => sum+n,0)/state.renderSamples.length;
+    }
+    function updateEmptyState() {
+      if (!state.ready) return;
+      const empty = state.filteredIndices.length === 0;
+      dom.emptyState.hidden = !empty;
+      dom.loadingProgress.hidden = true;
+      if (!empty) return;
+      const noLevels = state.activeLevels.size === 0;
+      dom.emptyTitle.textContent = noLevels ? 'A little too quiet.' : store.logs.length ? 'No records at this level' : 'A fresh stream starts here';
+      dom.emptyDescription.textContent = noLevels ? 'No severity levels are selected. Turn one on, or bring back the whole stream.' : store.logs.length ? 'There are no logs for your selected levels. Try a different filter.' : state.live ? 'The generator is live. New records will appear in a moment.' : 'The stream is paused. Resume it to start receiving new records.';
+      dom.emptyReset.hidden = !store.logs.length || state.activeLevels.size === LEVELS.length;
+    }
+
+    function updateAutoScrollState() {
+      $('follow-toggle').setAttribute('aria-checked',String(state.follow));
+      dom.jumpLatest.hidden = state.follow || !state.filteredIndices.length;
+      dom.unseenCount.hidden = !state.unseen;
+      dom.unseenCount.textContent = format(state.unseen)+' new';
+      $('follow-state').textContent = state.follow ? 'Following live stream' : 'Browsing history';
+      $('bottom-follow-dot').style.background = state.follow ? 'var(--green)' : 'var(--amber)';
+    }
+    function unpin(reason = 'user') { state.follow = false; state.unpinReason = reason; updateAutoScrollState(); }
+    function detectUserScrollIntent(event) {
+      const now = performance.now();
+      if (event.type === 'wheel' && event.deltaY !== 0) {
+        intent.direction = Math.sign(event.deltaY); intent.until = now+700; programmaticScroll = null;
+        if (event.deltaY < 0) unpin('user wheel');
+      } else if (event.type === 'touchstart') {
+        intent.touchY = event.touches[0]?.clientY || 0; intent.until = now+1000;
+      } else if (event.type === 'touchmove') {
+        const y = event.touches[0]?.clientY || 0;
+        if (y > intent.touchY+1) unpin('user touch');
+        intent.direction = Math.sign(intent.touchY-y); intent.touchY = y; intent.until = now+1000; programmaticScroll = null;
+      } else if (event.type === 'keydown' && ['ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(event.key)) {
+        intent.direction = ['ArrowUp','PageUp','Home'].includes(event.key) ? -1 : 1;
+        intent.until = now+700; programmaticScroll = null;
+        if (intent.direction < 0) unpin('user keyboard');
+      } else if (event.type === 'pointerdown') {
+        const rect = dom.viewport.getBoundingClientRect();
+        if (event.clientX >= rect.right-Math.max(12,dom.viewport.offsetWidth-dom.viewport.clientWidth)) { intent.pointer = true; intent.until = now+1500; programmaticScroll = null; }
+      }
+    }
+    function handleVirtualScroll() {
+      if (dom.viewport.clientHeight !== state.viewportHeight) { scheduleResize(); return; }
+      const offset = logicalScrollOffset(), now = performance.now();
+      const own = programmaticScroll && now <= programmaticScroll.expires && Math.abs(dom.viewport.scrollTop-programmaticScroll.expected) <= 1.5;
+      const manual = !own && (intent.pointer || now < intent.until || !programmaticScroll);
+      if (manual) {
+        if (offset < state.lastOffset-.5) unpin('user scroll');
+        else if (maxLogicalOffset()-offset <= preferences.threshold && state.allowFollow) { state.follow = true; state.unseen = 0; updateAutoScrollState(); }
+        state.scrollOperation = 'manual scroll';
+      }
+      if (programmaticScroll && (own || now > programmaticScroll.expires)) programmaticScroll = null;
+      state.lastOffset = offset;
+      scheduleRender();
+    }
+    function jumpToLatest() {
+      state.follow = true; state.allowFollow = true; state.unseen = 0;
+      setProgrammaticScroll(maxLogicalOffset(),'jump to latest'); updateAutoScrollState(); scheduleRender();
+    }
+    function toggleFollow() { if (state.follow) { state.allowFollow = false; unpin('preference'); } else jumpToLatest(); }
+
+    function startStream() {
+      if (streamTimer !== null || !state.ready || state.destroyed) return;
+      state.live = true; streamLastTick = performance.now(); streamCredit = 0;
+      state.rateStarted = streamLastTick; state.rateSamples = [];
+      streamTimer = scope.interval(generateIncomingLogs,CONFIG.TICK_MS);
+      updateStreamUI();
+    }
+    function generateIncomingLogs() {
+      if (!state.live) return;
+      const now = performance.now();
+      const duration = Math.max(0,now-streamLastTick);
+      streamCredit += duration*CONFIG.RATE/1000; streamLastTick = now;
+      const count = Math.min(250,Math.floor(streamCredit+1e-7));
+      if (count <= 0) return;
+      streamCredit -= count;
+      appendLogs(generator.createBatch(count,{live:true}));
+      state.rateSamples.push({time:now,count,duration});
+      while (state.rateSamples.length && state.rateSamples[0].time < now-5000) state.rateSamples.shift();
+    }
+    function pauseStream() { if (streamTimer !== null) scope.clearInterval(streamTimer); streamTimer = null; state.live = false; updateStreamUI(); }
+    function resumeStream() { startStream(); }
+    function appendLogs(records, { incoming = true } = {}) {
+      if (!records.length) return;
+      const firstIndex = store.logs.length, revision = state.indexRevision, candidates = [];
+      updateLogStore(records,incoming);
+      let included = 0;
+      records.forEach((record,offset) => {
+        const index = firstIndex+offset;
+        if (!state.activeLevels.has(record.level)) return;
+        const position = state.filteredIndices.length;
+        state.filteredIndices.push(index); included++;
+        if (state.activeSearch?.regex) candidates.push({position,index});
+        else if (state.activeSearch && store.texts[index].toLowerCase().includes(state.activeSearch.needle)) state.matchPositions.push(position);
+      });
+      if (candidates.length) {
+        const query = state.activeSearch.term;
+        performRegexSearch(candidates.map(item => store.texts[item.index]),query).then(result => {
+          if (revision !== state.indexRevision || state.destroyed) return;
+          for (const match of result.matches) {
+            const item = candidates[match];
+            if (state.filteredIndices[item.position] !== item.index) continue;
+            const insertion = lowerBound(state.matchPositions,item.position);
+            if (state.matchPositions[insertion] !== item.position) state.matchPositions.splice(insertion,0,item.position);
+          }
+          updateSearchUI(); scheduleRender();
+        }).catch(error => { if (revision === state.indexRevision && !state.destroyed) showSearchError(error.message); });
+      }
+      if (included) {
+        updateSpacer();
+        if (state.follow) setProgrammaticScroll(maxLogicalOffset(),'auto-follow');
+        else state.unseen += included;
+        updateAutoScrollState(); scheduleRender();
+      }
+      updateSearchUI();
+    }
+    function incomingRate() {
+      if (!state.live || !state.rateStarted) return 0;
+      const now = performance.now(), samples = state.rateSamples.filter(sample => sample.time >= now-5000);
+      const total = samples.reduce((sum,sample) => sum+sample.count,0), duration = samples.reduce((sum,sample) => sum+sample.duration,0);
+      return duration ? total/(duration/1000) : 0;
+    }
+    function updateStreamUI() {
+      $('pause-label').textContent = state.live ? 'Pause stream' : 'Resume stream';
+      $('pause-icon').setAttribute('href',state.live?'#i-pause':'#i-play');
+      $('live-label').textContent = state.live ? 'LIVE' : 'PAUSED';
+      $('live-tag').style.color = state.live ? 'var(--green)' : 'var(--amber)';
+      ['live-dot','connection-dot','rate-dot','footer-dot'].forEach(id => $(id).className = 'status-dot '+(state.live?'live':'paused'));
+      $('connection-text').textContent = state.live ? 'Local generator connected' : 'Local generator paused';
+      $('footer-status').textContent = state.live ? 'All systems operational' : 'Stream paused. Your logs are safe.';
+      $('rate-note').textContent = state.live ? 'Receiving live records' : 'Stream paused';
+      updateEmptyState();
+    }
+
+    function regexWorkerMain() {
+      self.onmessage = event => {
+        const { id, texts, term, kind } = event.data;
+        try {
+          const regex = new RegExp(term,kind === 'ranges' ? 'gi' : 'i');
+          if (kind === 'ranges') {
+            const ranges = texts.map(text => {
+              const result = []; regex.lastIndex = 0; let match, steps = 0;
+              while (steps++ < 64 && (match = regex.exec(text))) {
+                if (match[0].length) {
+                  const end = match.index+match[0].length, last = result[result.length-1];
+                  if (last && match.index <= last[1]) last[1] = Math.max(last[1],end);
+                  else result.push([match.index,end]);
+                } else regex.lastIndex++;
+                if (regex.lastIndex > text.length) break;
+              }
+              return result;
+            });
+            self.postMessage({id,ranges});
+          } else {
+            const matches = []; texts.forEach((text,index) => { if (regex.test(text)) matches.push(index); }); self.postMessage({id,matches});
+          }
+        } catch (error) { self.postMessage({id,error:error.message}); }
+      };
+    }
+    function ensureRegexWorker() {
+      if (regexWorker) return;
+      if (!window.Worker) throw new Error('Regex needs Web Worker support. Substring search is still available.');
+      workerURL = URL.createObjectURL(new Blob(['('+regexWorkerMain.toString()+')()'],{type:'text/javascript'}));
+      try { regexWorker = new Worker(workerURL); }
+      catch { URL.revokeObjectURL(workerURL); workerURL = null; throw new Error('Regex worker could not start. Serve the page over HTTP and allow blob workers.'); }
+      regexWorker.onmessage = event => {
+        const job = regexRequests.get(event.data.id); if (!job) return;
+        clearTimeout(job.timeout); regexRequests.delete(event.data.id);
+        if (event.data.error) job.reject(new Error(event.data.error)); else job.resolve(event.data);
+      };
+      regexWorker.onerror = event => { event.preventDefault(); stopRegexWorker(new Error('Regex worker failed. Try a simpler expression.')); };
+    }
+    function stopRegexWorker(error = new Error('Search canceled')) {
+      if (regexWorker) regexWorker.terminate(); regexWorker = null;
+      if (workerURL) URL.revokeObjectURL(workerURL); workerURL = null;
+      for (const job of regexRequests.values()) { clearTimeout(job.timeout); job.reject(error); }
+      regexRequests.clear(); regexHighlightsPending.clear();
+    }
+    function performRegexSearch(texts,term,kind = 'match') {
+      return new Promise((resolve,reject) => {
+        try { ensureRegexWorker(); } catch (error) { reject(error); return; }
+        const id = ++workerSequence;
+        const timeout = setTimeout(() => stopRegexWorker(new Error('Regex exceeded the 300ms worker budget. Simplify the expression; the previous search is preserved.')),CONFIG.REGEX_TIMEOUT);
+        regexRequests.set(id,{resolve,reject,timeout});
+        regexWorker.postMessage({id,term,kind,texts:texts.map(text => text.slice(0,CONFIG.REGEX_TEXT_LIMIT))});
+      });
+    }
+    function validateSearchSpec(term,regex = state.regexMode) {
+      if (!term) return null;
+      if (regex) {
+        if (term.length > CONFIG.REGEX_MAX_LENGTH) throw new Error('Regex is limited to 128 characters.');
+        if (/\\[1-9]/.test(term) || /\([^)]*[+*][^)]*\)[+*{]/.test(term)) throw new Error('Nested repetition and backreferences are blocked. Use a simpler expression.');
+        try { new RegExp(term,'i'); } catch (error) { throw new Error('Invalid regex: '+error.message); }
+      }
+      return {term,needle:term.toLowerCase(),regex};
+    }
+    function requestRegexHighlights() {
+      const revision = state.searchRevision, spec = state.activeSearch;
+      const records = [];
+      for (let i = state.range.start; i < state.range.end; i++) {
+        const record = store.logs[state.filteredIndices[i]];
+        const key = revision+':'+record.id;
+        if (!regexHighlights.has(record.id) && !regexHighlightsPending.has(key)) { regexHighlightsPending.add(key); records.push(record); }
+      }
+      if (!records.length) return;
+      const names = ['time','level','source','message'];
+      const texts = records.flatMap(record => [formatTime(record.timestamp),record.level,record.source,record.message]);
+      performRegexSearch(texts,spec.term,'ranges').then(result => {
+        if (revision !== state.searchRevision || state.destroyed) return;
+        if (regexHighlights.size > 240) regexHighlights.clear();
+        records.forEach((record,index) => { const fields = {}; names.forEach((name,offset) => fields[name] = result.ranges[index*4+offset]); regexHighlights.set(record.id,fields); });
+        scheduleRender();
+      }).catch(error => {
+        if (revision !== state.searchRevision || state.destroyed) return;
+        records.forEach(record => regexHighlights.set(record.id,{}));
+        showSearchError('Highlighting interrupted: '+error.message);
+      }).finally(() => records.forEach(record => regexHighlightsPending.delete(revision+':'+record.id)));
+    }
+    function showSearchError(message) { dom.searchError.textContent = message; dom.searchError.hidden = false; dom.searchBox.classList.add('invalid'); dom.searchInput.setAttribute('aria-invalid','true'); }
+    function clearSearchError() { dom.searchError.hidden = true; dom.searchBox.classList.remove('invalid'); dom.searchInput.removeAttribute('aria-invalid'); }
+    function updateFilterUI() {
+      document.querySelectorAll('[data-level]').forEach(button => button.setAttribute('aria-pressed',String(state.desiredLevels.has(button.dataset.level))));
+      preferences.levels = [...state.desiredLevels]; savePreferences();
+    }
+    async function rebuildFilteredIndices(spec = state.activeSearch, levels = new Set(state.desiredLevels)) {
+      if (!state.ready) return false;
+      const token = ++state.rebuildToken, filtered = [], matches = [];
+      state.rebuilding = true; updateSearchUI();
+      let cursor = 0, sliceStarted = performance.now();
+      try {
+        while (cursor < store.logs.length) {
+          if (token !== state.rebuildToken || state.destroyed) return false;
+          const end = Math.min(store.logs.length,cursor+CONFIG.BATCH_SIZE), candidates = [];
+          for (; cursor < end; cursor++) {
+            if (!levels.has(store.logs[cursor].level)) continue;
+            const position = filtered.length; filtered.push(cursor);
+            if (spec?.regex) candidates.push({index:cursor,position});
+            else if (spec && store.texts[cursor].toLowerCase().includes(spec.needle)) matches.push(position);
+          }
+          if (candidates.length) {
+            const result = await performRegexSearch(candidates.map(item => store.texts[item.index]),spec.term);
+            if (token !== state.rebuildToken) return false;
+            result.matches.forEach(index => matches.push(candidates[index].position));
+          } else if (cursor < store.logs.length && performance.now()-sliceStarted > 5) { await nextFrame(); sliceStarted = performance.now(); }
+        }
+        if (token !== state.rebuildToken || state.destroyed) return false;
+        const oldOffset = logicalScrollOffset(), oldPosition = Math.floor(oldOffset/state.rowHeight), fraction = oldOffset/state.rowHeight-oldPosition;
+        const anchorOriginalIndex = state.filteredIndices[oldPosition] ?? 0;
+        const currentOriginalIndex = state.currentMatch >= 0 ? state.filteredIndices[state.matchPositions[state.currentMatch]] : -1;
+        state.filteredIndices = filtered; state.matchPositions = matches; state.activeLevels = levels; state.activeSearch = spec; state.currentMatch = -1;
+        if (currentOriginalIndex >= 0) { const position = lowerBound(filtered,currentOriginalIndex), match = lowerBound(matches,position); if (filtered[position] === currentOriginalIndex && matches[match] === position) state.currentMatch = match; }
+        state.searchRevision++; state.indexRevision++; regexHighlights.clear(); regexHighlightsPending.clear();
+        state.rebuilding = false; state.unseen = 0;
+        updateSpacer();
+        const anchor = clamp(lowerBound(filtered,anchorOriginalIndex),0,Math.max(0,filtered.length-1));
+        setProgrammaticScroll(state.follow ? maxLogicalOffset() : (anchor+fraction)*state.rowHeight,'index rebuild');
+        clearSearchError(); updateSearchUI(); updateAutoScrollState(); renderGeometryChange(); updateStatistics();
+        return true;
+      } catch (error) {
+        if (token === state.rebuildToken) { state.rebuilding = false; showSearchError(error.message); state.desiredLevels = new Set(state.activeLevels); updateFilterUI(); updateSearchUI(); }
+        return false;
+      }
+    }
+    async function applySeverityFilters(levels = state.desiredLevels) {
+      state.desiredLevels = new Set([...levels].filter(level => LEVELS.includes(level))); updateFilterUI();
+      let spec, invalid = null; try { spec = validateSearchSpec(dom.searchInput.value); } catch (error) { spec = state.activeSearch; invalid = error.message; }
+      const result = await rebuildFilteredIndices(spec,new Set(state.desiredLevels));
+      if (invalid && result) showSearchError(invalid);
+      return result;
+    }
+    async function performSearch() {
+      if (searchTimer) { scope.clearTimeout(searchTimer); searchTimer = 0; }
+      let spec;
+      try { spec = validateSearchSpec(dom.searchInput.value); }
+      catch (error) { ++state.rebuildToken; state.rebuilding = false; state.desiredLevels = new Set(state.activeLevels); updateFilterUI(); showSearchError(error.message); updateSearchUI(); return false; }
+      return rebuildFilteredIndices(spec,new Set(state.desiredLevels));
+    }
+    function updateSearchResults() { return rebuildFilteredIndices(state.activeSearch,new Set(state.desiredLevels)); }
+    function queueSearch() {
+      if (searchTimer) scope.clearTimeout(searchTimer);
+      $('clear-search').hidden = !dom.searchInput.value;
+      searchTimer = scope.timeout(() => { searchTimer = 0; performSearch(); },180);
+    }
+    function updateSearchUI() {
+      const count = state.matchPositions.length, hasSearch = Boolean(state.activeSearch);
+      dom.searchCount.classList.toggle('searching',state.rebuilding);
+      dom.searchCount.textContent = state.rebuilding ? 'Indexing...' : !hasSearch ? 'Find in stream' : !count ? 'No matches' : state.currentMatch >= 0 ? `${format(state.currentMatch+1)} / ${format(count)}` : `${format(count)} matches`;
+      $('next-match').disabled = !count || state.rebuilding; $('previous-match').disabled = !count || state.rebuilding;
+      $('clear-search').hidden = !dom.searchInput.value;
+    }
+    async function scrollToFilteredIndex(position,reason = 'match navigation') {
+      if (!state.filteredIndices.length) return;
+      unpin(reason);
+      setProgrammaticScroll(calculateScrollOffset(clamp(position,0,state.filteredIndices.length-1)),reason);
+      scheduleRender(); await nextFrame();
+    }
+    async function navigateMatch(direction) {
+      const count = state.matchPositions.length;
+      if (!count || state.rebuilding) return;
+      if (state.currentMatch < 0) {
+        const near = lowerBound(state.matchPositions,Math.floor(logicalScrollOffset()/state.rowHeight));
+        state.currentMatch = direction > 0 ? near % count : (near-1+count)%count;
+      } else state.currentMatch = (state.currentMatch+direction+count)%count;
+      await scrollToFilteredIndex(state.matchPositions[state.currentMatch]);
+      updateSearchUI();
+    }
+    const navigateToNextMatch = () => navigateMatch(1);
+    const navigateToPreviousMatch = () => navigateMatch(-1);
+
+    function runtime() { const seconds = Math.floor((performance.now()-state.runtimeStart)/1000); return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n => String(n).padStart(2,'0')).join(':'); }
+    function getDiagnostics() {
+      return { total:store.logs.length, filtered:state.filteredIndices.length, counts:{...store.counts}, received:store.received, live:state.live, rate:incomingRate(), runtime:runtime(), domRows:document.querySelectorAll('.log-row').length, maxDOM:state.maxDOM, domCap:60, violation:state.domViolation, lastRender:state.lastRender, averageRender:state.averageRender, virtualStart:state.range.start, virtualEnd:state.range.end, rowHeight:state.rowHeight, viewportHeight:state.viewportHeight, logicalOffset:logicalScrollOffset(), logicalHeight:state.logicalHeight, scrollScale:state.scrollScale, follow:state.follow, scrollOperation:state.scrollOperation, query:state.activeSearch?.term || '', matches:state.matchPositions.length, currentMatch:state.currentMatch, regex:Boolean(state.activeSearch?.regex), rebuilding:state.rebuilding };
+    }
+    function updateStatistics() {
+      if (state.destroyed) return;
+      const d = getDiagnostics(), measured = state.renderSamples.length > 0, healthy = measured && !d.violation && d.averageRender < 8;
+      $('stat-total').textContent = format(d.total); $('stat-filtered').textContent = format(d.filtered); $('stat-dom').textContent = d.domRows;
+      $('stat-rate').textContent = Math.round(d.rate); $('stat-errors').textContent = format(d.counts.ERROR); $('stat-warnings').textContent = format(d.counts.WARN); $('stat-render').textContent = d.lastRender.toFixed(2);
+      $('cap-progress').style.width = (d.domRows/60*100)+'%'; $('runtime').textContent = d.runtime;
+      $('filter-note').textContent = state.activeLevels.size === 4 ? 'All severity levels' : state.activeLevels.size+' of 4 severity levels';
+      for (const level of LEVELS) $('count-'+level.toLowerCase()).textContent = compact(d.counts[level]);
+      $('health-label').textContent = d.violation ? 'DOM violation recovered' : !measured ? 'Awaiting render' : healthy ? 'Within frame budget' : 'Above target budget';
+      $('health-dot').style.background = !measured ? 'var(--faint)' : healthy ? 'var(--green)' : 'var(--amber)';
+      if (dom.diagnostics.hidden) return;
+      const fields = { 'diag-pool':`${d.domRows} / ${d.maxDOM}`, 'diag-timing':`${d.lastRender.toFixed(2)} / ${d.averageRender.toFixed(2)} ms`, 'diag-range':`${format(d.virtualStart)} - ${format(Math.max(0,d.virtualEnd-1))}`, 'diag-geometry':`${d.rowHeight} px / ${CONFIG.OVERSCAN}`, 'diag-info-debug':`${format(d.counts.INFO)} / ${format(d.counts.DEBUG)}`, 'diag-warn-error':`${format(d.counts.WARN)} / ${format(d.counts.ERROR)}`, 'diag-received':format(d.received), 'diag-stream':`${Math.round(d.rate)}/s / ${d.live?'live':'paused'}`, 'diag-runtime':d.runtime, 'diag-offset':format(d.logicalOffset)+' px', 'diag-height':format(d.logicalHeight)+' px', 'diag-viewport':`${format(d.viewportHeight)} px / ${d.scrollScale.toFixed(2)}x`, 'diag-follow':d.follow?'Pinned to latest':'Browsing history', 'diag-intent':d.scrollOperation, 'diag-query':d.query || 'None', 'diag-matches':format(d.matches), 'diag-current':d.currentMatch >= 0 ? `${format(d.currentMatch+1)} of ${format(d.matches)}` : 'None', 'diag-regex':d.regex?'Worker / 300ms limit':'Off', 'diag-index':d.rebuilding?'Rebuilding...':'Incremental / ready' };
+      for (const [id,value] of Object.entries(fields)) { $(id).textContent = value; $(id).title = value; }
+      $('diagnostic-health').textContent = d.violation ? 'VIOLATION RECOVERED' : !measured ? 'WAITING FOR FIRST RENDER' : healthy ? 'HEALTHY / DOM CAP VERIFIED' : 'RENDER BUDGET WARNING';
+      $('diagnostic-health').classList.toggle('warning',!healthy);
+    }
+    function toggleDiagnostics() {
+      dom.diagnostics.hidden = !dom.diagnostics.hidden;
+      $('diagnostics-toggle').classList.toggle('active',!dom.diagnostics.hidden); $('nav-diagnostics').classList.toggle('active',!dom.diagnostics.hidden);
+      $('diagnostics-toggle').setAttribute('aria-expanded',String(!dom.diagnostics.hidden));
+      $('diagnostics-chevron').setAttribute('href',dom.diagnostics.hidden?'#i-up':'#i-down');
+      updateStatistics(); scheduleResize();
+    }
+    function inspectRecord(index) {
+      const record = store.logs[index]; if (!record) return;
+      state.selectedIndex = index;
+      for (const [name,value] of Object.entries({id:record.id,time:record.timestamp,level:record.level,source:record.source,message:record.message})) $('detail-'+name).textContent = value;
+      dom.inspector.hidden = false; scheduleRender();
+    }
+    function closeInspector() { state.selectedIndex = -1; dom.inspector.hidden = true; scheduleRender(); }
+    function clearLogs() {
+      ++state.rebuildToken; state.rebuilding = false; state.searchRevision++; state.indexRevision++;
+      store.logs = []; store.texts = []; store.counts = {INFO:0,WARN:0,ERROR:0,DEBUG:0};
+      state.filteredIndices = []; state.matchPositions = []; state.currentMatch = -1; state.unseen = 0;
+      state.activeLevels = new Set(state.desiredLevels); regexHighlights.clear(); regexHighlightsPending.clear();
+      closeInspector(); updateSpacer(); setProgrammaticScroll(0,'clear logs'); updateSearchUI(); updateAutoScrollState(); updateStatistics(); scheduleRender();
+      toast('Logs cleared. '+(state.live?'The live stream continues.':'Resume the stream whenever you are ready.'));
+    }
+    function saveBlob(blob,name) { const url = URL.createObjectURL(blob), anchor = document.createElement('a'); downloadURLs.add(url); anchor.href = url; anchor.download = name; anchor.hidden = true; document.body.appendChild(anchor); anchor.click(); anchor.remove(); scope.timeout(() => { URL.revokeObjectURL(url); downloadURLs.delete(url); },1500); }
+    async function exportFilteredLogs(type = 'json') {
+      if (state.destroyed) return;
+      const data = store.logs, indices = state.filteredIndices, count = indices.length, parts = type === 'json' ? ['[\n'] : [], ownerScope = scope;
+      $('export-button').disabled = true; $('export-menu').hidden = true; $('export-button').setAttribute('aria-expanded','false');
+      for (let i = 0; i < count; i++) {
+        const record = data[indices[i]];
+        parts.push(type === 'json' ? '  '+JSON.stringify(record)+(i < count-1?',\n':'\n') : `${record.timestamp} ${record.level.padEnd(5)} ${record.source} ${record.message}\n`);
+        if (i && i%CONFIG.BATCH_SIZE === 0) { await nextFrame(); if (ownerScope.disposed) return; }
+      }
+      if (type === 'json') parts.push(']\n');
+      saveBlob(new Blob(parts,{type:type==='json'?'application/json':'text/plain;charset=utf-8'}),`logstream-${new Date().toISOString().replace(/[:.]/g,'-')}.${type}`);
+      $('export-button').disabled = false; toast(format(count)+' filtered records exported.');
+    }
+    function toast(message,error = false) {
+      if (toastTimer) scope.clearTimeout(toastTimer);
+      $('toast-text').textContent = message; $('toast').classList.toggle('error',error); $('toast-icon').setAttribute('href',error?'#i-warning':'#i-check'); $('toast').hidden = false;
+      toastTimer = scope.timeout(() => { $('toast').hidden = true; toastTimer = 0; },4500);
+    }
+    function reportError(message) { console.error('[LogStream]',message); toast(message,true); }
+    function applyPreferences() {
+      document.documentElement.dataset.theme = preferences.theme; document.documentElement.dataset.reduceMotion = String(preferences.reduceMotion);
+      $('time-zone-label').textContent = preferences.timezone === 'UTC' ? 'UTC' : 'LOCAL';
+      $('setting-theme').value = preferences.theme; $('setting-density').value = preferences.density; $('setting-timezone').value = preferences.timezone; $('setting-threshold').value = preferences.threshold; $('setting-highlights').checked = preferences.highlights; $('setting-motion').checked = preferences.reduceMotion;
+    }
+    function openDialog(id) { if (!$(id).open) $(id).showModal(); }
+    function focusSearch() { dom.searchInput.focus(); dom.searchInput.select(); }
+    function handleGlobalKeys(event) {
+      const typing = /INPUT|TEXTAREA|SELECT/.test(event.target.tagName) || event.target.isContentEditable;
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { if (!document.querySelector('dialog[open]')) { event.preventDefault(); focusSearch(); } return; }
+      if (document.querySelector('dialog[open]') || typing || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === ' ' && !['BUTTON','A'].includes(event.target.tagName)) { event.preventDefault(); if (state.ready) state.live ? pauseStream() : resumeStream(); }
+      else if (event.key.toLowerCase() === 'g') jumpToLatest();
+      else if (event.key.toLowerCase() === 'f') toggleFollow();
+      else if (event.key.toLowerCase() === 'd') toggleDiagnostics();
+      else if (event.key === '?') openDialog('help-dialog');
+      else if (event.key === '/') { event.preventDefault(); focusSearch(); }
+    }
+    function bindEvents() {
+      const on = (target,event,fn,options) => scope.on(typeof target === 'string'?$(target):target,event,fn,options);
+      on('pause-stream','click',() => state.live?pauseStream():resumeStream());
+      on('nav-stream','click',() => { dom.viewport.focus(); if (!dom.diagnostics.hidden) toggleDiagnostics(); });
+      on('nav-search','click',focusSearch);
+      ['diagnostics-toggle','bottom-diagnostics','nav-diagnostics'].forEach(id => on(id,'click',toggleDiagnostics));
+      ['nav-settings','header-settings'].forEach(id => on(id,'click',() => openDialog('settings-dialog')));
+      on('nav-help','click',() => openDialog('help-dialog'));
+      on('settings-help','click',() => { $('settings-dialog').close(); openDialog('help-dialog'); });
+      ['nav-tests','help-tests','settings-tests'].forEach(id => on(id,'click',() => { document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close()); openTestDialog(); }));
+      document.querySelectorAll('[data-close-dialog]').forEach(button => on(button,'click',() => button.closest('dialog').close()));
+      document.querySelectorAll('dialog').forEach(dialog => on(dialog,'click',event => { if (event.target === dialog && !(dialog.id === 'test-dialog' && state.isTesting)) { const rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close(); } }));
+      on('clear-logs','click',() => openDialog('clear-dialog')); on('confirm-clear','click',() => { $('clear-dialog').close(); clearLogs(); });
+      on('search-input','input',queueSearch);
+      on('search-input','keydown',async event => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          if (searchTimer) await performSearch(); else while (state.rebuilding) await nextFrame();
+          if (dom.searchInput.getAttribute('aria-invalid') === 'true') return;
+          event.shiftKey?navigateToPreviousMatch():navigateToNextMatch();
+        } else if (event.key === 'Escape') { dom.searchInput.value = ''; performSearch(); }
+      });
+      on('clear-search','click',() => { dom.searchInput.value = ''; performSearch(); dom.searchInput.focus(); });
+      on('regex-toggle','click',event => { event.preventDefault(); state.regexMode = !state.regexMode; $('regex-toggle').setAttribute('aria-pressed',String(state.regexMode)); performSearch(); });
+      on('next-match','click',navigateToNextMatch); on('previous-match','click',navigateToPreviousMatch);
+      document.querySelectorAll('[data-level]').forEach(button => on(button,'click',() => { const levels = new Set(state.desiredLevels); levels.has(button.dataset.level)?levels.delete(button.dataset.level):levels.add(button.dataset.level); applySeverityFilters(levels); }));
+      on('select-all','click',() => applySeverityFilters(new Set(LEVELS))); on('select-none','click',() => applySeverityFilters(new Set())); on('empty-reset','click',() => applySeverityFilters(new Set(LEVELS)));
+      on('jump-latest','click',jumpToLatest); on('follow-toggle','click',toggleFollow);
+      on(dom.viewport,'scroll',handleVirtualScroll,{passive:true});
+      ['wheel','touchstart','touchmove','pointerdown'].forEach(type => on(dom.viewport,type,detectUserScrollIntent,{passive:true}));
+      on(dom.viewport,'keydown',detectUserScrollIntent);
+      on(dom.viewport,'keydown',event => { if (event.key === 'Enter' && state.filteredIndices.length) { event.preventDefault(); const row = event.target.closest('.log-row'); const position = state.currentMatch >= 0 ? state.matchPositions[state.currentMatch] : state.range.first; inspectRecord(row?Number(row.dataset.recordIndex):state.filteredIndices[position]); } });
+      on(window,'pointerup',() => { intent.pointer = false; intent.until = performance.now()+200; });
+      ['pointercancel','blur'].forEach(type => on(window,type,() => { intent.pointer = false; intent.until = 0; }));
+      on(dom.viewport,'click',event => { const row = event.target.closest('.log-row'); if (row) inspectRecord(Number(row.dataset.recordIndex)); });
+      on('close-inspector','click',closeInspector);
+      on('copy-record','click',async () => { const record = store.logs[state.selectedIndex]; if (!record) return; try { await navigator.clipboard.writeText(JSON.stringify(record,null,2)); toast('Record JSON copied to clipboard.'); } catch { toast('Clipboard unavailable. Use Export to save records.',true); } });
+      on('export-button','click',() => { $('export-menu').hidden = !$('export-menu').hidden; $('export-button').setAttribute('aria-expanded',String(!$('export-menu').hidden)); });
+      document.querySelectorAll('[data-export]').forEach(button => on(button,'click',() => exportFilteredLogs(button.dataset.export)));
+      on(document,'click',event => { if (!event.target.closest('.menu-wrap')) { $('export-menu').hidden = true; $('export-button').setAttribute('aria-expanded','false'); } });
+      on(document,'keydown',handleGlobalKeys);
+      const settings = {theme:'theme',density:'density',timezone:'timezone',threshold:'threshold',highlights:'highlights',motion:'reduceMotion'};
+      for (const [id,key] of Object.entries(settings)) on('setting-'+id,'change',event => { preferences[key] = event.target.type === 'checkbox' ? event.target.checked : ['density','threshold'].includes(key)?clamp(Number(event.target.value)||24,key==='threshold'?2:26,key==='threshold'?128:38):event.target.value; state.searchRevision++; regexHighlights.clear(); applyPreferences(); savePreferences(); resizeVirtualizer(); });
+      on(window,'resize',scheduleResize,{passive:true}); on(window,'orientationchange',scheduleResize,{passive:true}); if (window.visualViewport) on(window.visualViewport,'resize',scheduleResize,{passive:true});
+      on(window,'pagehide',event => { const wasLive = state.live; destroyApplication(); if (event.persisted) window.addEventListener('pageshow',() => { mountApplication(); if (!state.ready) loadInitialLogs(); else if (wasLive) resumeStream(); },{once:true}); });
+      on('run-tests','click',runNativeTests); on('download-report','click',downloadTestReport);
+      ['close-tests','close-tests-bottom'].forEach(id => on(id,'click',() => { if (!state.isTesting) $('test-dialog').close(); }));
+      on('test-dialog','cancel',event => { if (state.isTesting) event.preventDefault(); });
+    }
+    function mountApplication() {
+      state.destroyed = false; scope = createResourceScope(); bindEvents();
+      const observer = scope.observe(new ResizeObserver(scheduleResize)); observer.observe(dom.viewport);
+      scope.interval(updateStatistics,500);
+      applyPreferences(); updateFilterUI();
+      if (state.ready) { resizeVirtualizer(); updateStreamUI(); if (state.activeSearch?.regex) updateSearchResults(); }
+    }
+    function destroyApplication() {
+      pauseStream(); state.destroyed = true; state.rebuilding = false; ++state.rebuildToken; ++state.loadToken; state.searchRevision++; state.indexRevision++;
+      stopRegexWorker(); scope.destroy(); downloadURLs.forEach(url => URL.revokeObjectURL(url)); downloadURLs.clear(); renderFrame = 0; resizeFrame = 0; searchTimer = 0; toastTimer = 0; generator.destroy();
+    }
+
+    /* Native integration tests are defined below; no framework or synthetic pass state. */
+    const TEST_NAMES = ['Initial 50,000-record dataset','Initial hard DOM limit','Fast scrolling & recycled row mapping','Resize & zoom-responsive geometry','Exactly-once stream ingestion','Pause, resume & single timer','Severity filters & live records','Full-dataset keyword search','Next / previous match & wraparound','Filtered-position match navigation','Sticky live-tail behavior','Manual scroll unpins immediately','Programmatic scroll distinction','Regex, invalid input & no matches','XSS-safe rendering & highlighting','Empty dataset geometry','Accelerated long-session ingestion','Resource cleanup & remount','Beginning, middle & end search','Integrated stress test'];
+    let testReport = null;
+    function populateTests() {
+      const fragment = document.createDocumentFragment();
+      TEST_NAMES.forEach((name,index) => { const row = document.createElement('div'); row.className = 'test-row'; const number = document.createElement('span'); number.className = 'test-number'; number.textContent = String(index+1).padStart(2,'0'); const content = document.createElement('div'); const title = document.createElement('div'); title.className = 'test-name'; title.textContent = name; const detail = document.createElement('div'); detail.className = 'test-detail'; detail.id = 'test-detail-'+index; detail.hidden = true; content.append(title,detail); const status = document.createElement('span'); status.className = 'test-status'; status.id = 'test-status-'+index; status.textContent = 'NOT RUN'; row.append(number,content,status); fragment.appendChild(row); });
+      $('test-list').replaceChildren(fragment);
+    }
+    function openTestDialog() { if (!$('test-list').children.length) populateTests(); openDialog('test-dialog'); }
+    function downloadTestReport() { if (testReport) saveBlob(new Blob([JSON.stringify(testReport,null,2)],{type:'application/json'}),'logstream-test-report.json'); }
+    async function runNativeTests() { return runValidationSuite(); }
+
+    function testAssert(condition,message) { if (!condition) throw new Error(message); }
+    async function flushRenderer() { await nextFrame(); if (state.ready && !state.destroyed) renderVirtualRows(); await nextFrame(); }
+    async function setTestSearch(term,regex = false) {
+      dom.searchInput.value = term; state.regexMode = regex; $('regex-toggle').setAttribute('aria-pressed',String(regex));
+      return performSearch();
+    }
+    async function drainRegexJobs() {
+      const started = performance.now();
+      while (regexRequests.size && performance.now()-started < 2000) await wait(15);
+      testAssert(!regexRequests.size,'Regex jobs did not settle within two seconds');
+    }
+    function verifyRenderedWindow() {
+      const nodes = [...dom.rowLayer.children], range = getVisibleRange(), positions = nodes.map(node => Number(node.dataset.index));
+      testAssert(assertDOMLimit() === rowPool.length,'DOM count differs from managed pool');
+      testAssert(nodes.length === range.count,'Rendered pool does not match the requested range');
+      testAssert(new Set(positions).size === positions.length,'Duplicate filtered positions in the pool');
+      const rect = dom.viewport.getBoundingClientRect(), offset = logicalScrollOffset();
+      for (const node of nodes) {
+        const position = Number(node.dataset.index), recordIndex = state.filteredIndices[position], box = node.getBoundingClientRect();
+        testAssert(node.dataset.id === store.logs[recordIndex]?.id,'Recycled row points to the wrong record');
+        testAssert(Number(node.dataset.recordIndex) === recordIndex,'Incorrect original-to-filtered index mapping');
+        testAssert(Math.abs(box.height-state.rowHeight) <= 1,'Row height is inconsistent with scroll geometry');
+        const expectedTop = rect.top+dom.viewport.clientTop+position*state.rowHeight-offset;
+        testAssert(Math.abs(box.top-expectedTop) <= 1.6,'Row transform has drifted from its logical position');
+      }
+      for (let position = range.first; position < range.lastVisible; position++) testAssert(positions.includes(position),'A visible logical record is missing');
+      const boxes = nodes.sort((a,b) => Number(a.dataset.index)-Number(b.dataset.index)).map(node => node.getBoundingClientRect());
+      for (let i = 1; i < boxes.length; i++) testAssert(boxes[i].top >= boxes[i-1].bottom-.6,'Rendered rows overlap');
+      return nodes.length;
+    }
+    function expectedMatchPositions(spec = state.activeSearch) {
+      if (!spec) return [];
+      // Only the suite's fixed, known-safe patterns are evaluated on the main thread.
+      const trustedRegex = spec.regex ? new RegExp(spec.term,'i') : null;
+      return state.filteredIndices.reduce((matches,index,position) => { const text = store.texts[index]; if (trustedRegex?trustedRegex.test(text.slice(0,CONFIG.REGEX_TEXT_LIMIT)):text.toLowerCase().includes(spec.needle)) matches.push(position); return matches; },[]);
+    }
+    function assertSearchMapping() {
+      const expected = expectedMatchPositions();
+      testAssert(expected.length === state.matchPositions.length,`Expected ${expected.length} matches; received ${state.matchPositions.length}`);
+      testAssert(expected.every((position,index) => state.matchPositions[index] === position),'Search matches do not map to filtered positions');
+    }
+    async function runValidationSuite() {
+      if (state.isTesting || !state.ready) return;
+      if (state.rebuilding || searchTimer) { $('test-summary').textContent = 'Search is indexing. Run again in a moment.'; return; }
+      const snapshot = {
+        logs:store.logs,texts:store.texts,counts:store.counts,received:store.received,initialLoaded:store.initialLoaded,
+        filtered:state.filteredIndices,matches:state.matchPositions,currentMatch:state.currentMatch,activeSearch:state.activeSearch,
+        activeLevels:new Set(state.activeLevels),desiredLevels:new Set(state.desiredLevels),query:dom.searchInput.value,regexMode:state.regexMode,
+        live:state.live,follow:state.follow,allowFollow:state.allowFollow,unseen:state.unseen,scrollRow:logicalScrollOffset()/state.rowHeight,
+        selectedIndex:state.selectedIndex,inspectorOpen:!dom.inspector.hidden,viewportStyle:dom.viewport.style.cssText,
+        preferences:{...preferences,levels:[...preferences.levels]},renderSamples:state.renderSamples,lastRender:state.lastRender,averageRender:state.averageRender,
+        diagnosticOpen:!dom.diagnostics.hidden,searchError:dom.searchError.hidden?'':dom.searchError.textContent
+      };
+      state.isTesting = true; pauseStream(); ++state.rebuildToken; state.rebuilding = false; stopRegexWorker();
+      state.searchRevision++; state.indexRevision++; state.activeSearch = null; state.regexMode = false;
+      state.desiredLevels = new Set(LEVELS); state.activeLevels = new Set(LEVELS); state.filteredIndices = []; state.matchPositions = []; state.currentMatch = -1;
+      state.follow = false; state.allowFollow = false; state.unseen = 0; state.ready = false;
+      state.renderSamples = []; state.lastRender = 0; state.averageRender = 0;
+      store.logs = []; store.texts = []; store.counts = {INFO:0,WARN:0,ERROR:0,DEBUG:0}; store.received = 0; store.initialLoaded = 0;
+      dom.searchInput.value = ''; $('regex-toggle').setAttribute('aria-pressed','false'); closeInspector();
+      dom.emptyState.hidden = false; dom.loadingProgress.hidden = false; dom.emptyTitle.textContent = 'Creating validation fixture'; dom.emptyDescription.textContent = 'Your workspace will be restored after the checks.';
+      $('run-tests').disabled = true; $('download-report').disabled = true; $('close-tests').disabled = true; $('close-tests-bottom').disabled = true;
+      populateTests();
+      const started = performance.now();
+      testReport = { startedAt:new Date().toISOString(),browser:navigator.userAgent,initialRecordCount:50000,domCap:60,results:[],notes:['Resize tests exercise actual resized elements and the same geometry used for browser zoom. Actual browser zoom still requires manual validation.','The endurance check ingests 25,000 records at accelerated speed. It is not a multi-hour memory soak.','No screenshot is generated or fabricated by this test suite.'] };
+      const tests = [
+        async () => {
+          await loadInitialLogs(); pauseStream(); $('run-tests').disabled = true;
+          testAssert(store.logs.length === 50000 && store.initialLoaded === 50000,'Initial loader did not create exactly 50,000 records');
+          testAssert(new Set(store.logs.map(record => record.id)).size === 50000,'Initial record IDs are not unique');
+          testAssert(store.logs.every(record => LEVELS.includes(record.level) && record.source && record.message && !Number.isNaN(Date.parse(record.timestamp))),'Invalid initial log structure');
+          await flushRenderer(); assertDOMLimit();
+          return '50,000 unique IDs; valid levels, timestamps, sources and messages; bounded DOM.';
+        },
+        async () => { await flushRenderer(); const count = verifyRenderedWindow(); testAssert(state.maxDOM <= 60,'A DOM ceiling violation was observed'); return `${count} actual DOM rows; maximum observed ${state.maxDOM}; cap 60.`; },
+        async () => {
+          state.follow = false; state.allowFollow = false;
+          for (const fraction of [0,.01,.18,.62,.94,.4,1,0,1]) { const target = maxLogicalOffset()*fraction; setProgrammaticScroll(target,'fast-scroll test'); await flushRenderer(); verifyRenderedWindow(); testAssert(Math.abs(logicalScrollOffset()-target)<1.6,'Scroll position accumulated drift'); }
+          return 'Nine full-range jumps; every visible ID, transform, row height and overlap checked.';
+        },
+        async () => {
+          const css = dom.viewport.style.cssText;
+          try {
+            for (const [height,width] of [[140,320],[520,780],[1800,1100],[4200,430],[8000,1000]]) {
+              const anchorRow = state.lastOffset/state.rowHeight;
+              dom.viewport.style.flex = '0 0 auto'; dom.viewport.style.height = height+'px'; dom.viewport.style.width = width+'px';
+              resizeVirtualizer();
+              testAssert(Math.abs(logicalScrollOffset()-clamp(anchorRow*state.rowHeight,0,maxLogicalOffset())) < 1.6,'Resize did not preserve the logical anchor');
+              setProgrammaticScroll(maxLogicalOffset()*.47,'resize test'); await flushRenderer(); verifyRenderedWindow();
+              const rh = calculateRowHeight(height);
+              for (const fraction of [0,.1,.5,.99]) { const range = getVisibleRange((12000+fraction)*rh,height,rh,50000); testAssert(range.count <= 60 && range.end >= range.lastVisible,'Responsive geometry cannot cover viewport within cap'); }
+            }
+            state.rowHeight = 400; document.documentElement.style.setProperty('--row-h','400px'); updateSpacer();
+            testAssert(state.scrollScale > 1,'Long-session scroll compression was not activated');
+            setProgrammaticScroll(maxLogicalOffset()*.61,'compressed scroll test'); await flushRenderer(); verifyRenderedWindow();
+          } finally { dom.viewport.style.cssText = css; resizeVirtualizer(); await flushRenderer(); }
+          return 'Actual 140-8,000px element heights, narrow widths, fractional offsets and compressed tall-canvas mapping checked. Browser zoom is a manual check.';
+        },
+        async () => {
+          await applySeverityFilters(new Set(LEVELS)); await setTestSearch('');
+          const before = store.logs.length, counts = {...store.counts}, batch = generator.createBatch(25,{live:true}); appendLogs(batch); await flushRenderer();
+          testAssert(store.logs.length === before+25,'Incoming batch count is incorrect');
+          batch.forEach((record,index) => testAssert(store.logs[before+index] === record,'An incoming record was lost or duplicated'));
+          for (const level of LEVELS) testAssert(store.counts[level] === counts[level]+batch.filter(record => record.level === level).length,'Severity counter failed to increment');
+          testAssert(new Set(store.logs.map(record => record.id)).size === store.logs.length,'Duplicate incoming record ID'); verifyRenderedWindow();
+          return '25 records inserted exactly once; all four severity deltas and unique IDs checked.';
+        },
+        async () => {
+          pauseStream(); const before = store.logs.length; await wait(260); testAssert(store.logs.length === before,'Records arrived while paused');
+          resumeStream(); const timer = streamTimer; resumeStream(); testAssert(streamTimer === timer,'Resume installed a duplicate stream timer');
+          await wait(1150); pauseStream(); const delta = store.logs.length-before;
+          testAssert(delta >= 20 && delta <= 35,`Real timer produced ${delta} records in 1.15s; expected approximately 25/s`);
+          const paused = store.logs.length; await wait(250); testAssert(store.logs.length === paused && streamTimer === null,'Pause did not stop ingestion');
+          return `Real timer: ${delta} records in 1.15s; idempotent resume; two stable paused intervals.`;
+        },
+        async () => {
+          await setTestSearch('');
+          for (const levels of [['INFO'],['WARN'],['ERROR'],['DEBUG'],['WARN','ERROR']]) {
+            await applySeverityFilters(new Set(levels));
+            const expected = store.logs.reduce((sum,record) => sum+Number(levels.includes(record.level)),0);
+            testAssert(state.filteredIndices.length === expected,'Severity filter count differs from source dataset');
+            testAssert(state.filteredIndices.every(index => levels.includes(store.logs[index].level)),'Filtered index contains a disabled level');
+          }
+          const batch = generator.createBatch(2,{live:true}); batch[0].level = 'ERROR'; batch[1].level = 'INFO'; const before = state.filteredIndices.length; appendLogs(batch);
+          testAssert(state.filteredIndices.length === before+1,'An incoming log bypassed the active severity filter');
+          await applySeverityFilters(new Set(LEVELS)); await flushRenderer(); verifyRenderedWindow();
+          return 'Each severity, a multi-select combination and an incoming included/excluded pair match the authoritative store.';
+        },
+        async () => {
+          await setTestSearch('tImEoUt'); assertSearchMapping();
+          testAssert(state.matchPositions.length > 0,'Known generated keyword was not found');
+          const first = state.matchPositions[0]; testAssert(store.texts[state.filteredIndices[first]].toLowerCase().includes('timeout'),'Match resolves to the wrong record');
+          return `${format(state.matchPositions.length)} case-insensitive matches independently verified across all filtered records.`;
+        },
+        async () => {
+          const count = state.matchPositions.length; testAssert(count > 1,'Navigation needs multiple matches');
+          state.currentMatch = count-1; await navigateToNextMatch(); await flushRenderer(); testAssert(state.currentMatch === 0,'Next did not wrap to the first match');
+          let target = state.matchPositions[0]; testAssert([...dom.rowLayer.children].some(row => Number(row.dataset.index) === target && row.classList.contains('is-current-match')),'Current match is not rendered and highlighted');
+          await navigateToPreviousMatch(); await flushRenderer(); testAssert(state.currentMatch === count-1,'Previous did not wrap to the last match');
+          target = state.matchPositions[state.currentMatch]; testAssert(Math.abs(logicalScrollOffset()-calculateScrollOffset(target)) < 1.6,'Navigation target scroll offset is inaccurate'); verifyRenderedWindow();
+          return 'Forward and reverse wraparound; current-row highlight; exact clamped target offsets.';
+        },
+        async () => {
+          await applySeverityFilters(new Set(['WARN','ERROR'])); await setTestSearch('failed'); assertSearchMapping();
+          const targetMatch = state.matchPositions.findIndex(position => state.filteredIndices[position] !== position); testAssert(targetMatch >= 0,'Fixture did not expose different original and filtered indexes');
+          state.currentMatch = (targetMatch-1+state.matchPositions.length)%state.matchPositions.length;
+          await navigateToNextMatch(); await flushRenderer();
+          const position = state.matchPositions[targetMatch], original = state.filteredIndices[position];
+          testAssert(state.currentMatch === targetMatch,'Navigation skipped the requested filtered match');
+          testAssert(Math.abs(logicalScrollOffset()-calculateScrollOffset(position)) < 1.6,'Navigation used the original index as filtered position');
+          testAssert([...dom.rowLayer.children].some(row => row.dataset.id === store.logs[original].id),'Filtered matching record was not rendered');
+          return `Filtered position ${format(position)} maps to original index ${format(original)}; scrollTop verified against filtered geometry.`;
+        },
+        async () => {
+          await applySeverityFilters(new Set(LEVELS)); await setTestSearch(''); jumpToLatest();
+          const batch = generator.createBatch(5,{live:true}); appendLogs(batch); await flushRenderer();
+          testAssert(state.follow && maxLogicalOffset()-logicalScrollOffset() <= 1.6,'Incoming batch detached the pinned viewport');
+          testAssert([...dom.rowLayer.children].some(row => row.dataset.id === batch[batch.length-1].id),'Newest record is not visible');
+          return 'Newest record remains rendered and tail distance is within 1.6 logical pixels.';
+        },
+        async () => {
+          dom.viewport.dispatchEvent(new WheelEvent('wheel',{bubbles:true,deltaY:-120}));
+          testAssert(!state.follow,'Upward wheel input did not unpin immediately');
+          dom.viewport.scrollTop = Math.max(0,dom.viewport.scrollTop-12*state.rowHeight/state.scrollScale); handleVirtualScroll(); await flushRenderer();
+          const offset = logicalScrollOffset(); appendLogs(generator.createBatch(5,{live:true})); await flushRenderer();
+          testAssert(Math.abs(logicalScrollOffset()-offset)<1.6,'Incoming records moved historical position');
+          testAssert(!dom.jumpLatest.hidden && state.unseen >= 5,'Jump to Latest or unseen-record count is missing');
+          return 'Upward input unpins before scroll; historical offset stays fixed during ingestion; latest control appears.';
+        },
+        async () => {
+          jumpToLatest(); await flushRenderer(); testAssert(state.follow,'Jump to latest did not pin');
+          state.unpinReason = 'marker test'; setProgrammaticScroll(Math.max(0,maxLogicalOffset()-9*state.rowHeight),'programmatic distinction test'); await flushRenderer();
+          testAssert(state.follow && state.unpinReason === 'marker test','Owned scroll was mistaken for manual input');
+          jumpToLatest(); await setTestSearch('failed'); await navigateToNextMatch(); await flushRenderer();
+          testAssert(!state.follow && state.unpinReason === 'match navigation','Match navigation should intentionally browse, not trigger user-unpin handling');
+          await navigateToPreviousMatch(); await flushRenderer(); testAssert(state.unpinReason === 'match navigation','Previous match was mistaken for manual scroll');
+          return 'Owned operation tokens preserve follow; match navigation deliberately unpins with a distinct reason.';
+        },
+        async () => {
+          testAssert(await setTestSearch('\\b(?:timeout|failed)\\b',true),'Valid regex did not commit'); await drainRegexJobs(); assertSearchMapping();
+          const previousSpec = state.activeSearch, previousMatches = state.matchPositions;
+          testAssert(!(await setTestSearch('[',true)),'Invalid regex was accepted');
+          testAssert(state.activeSearch === previousSpec && state.matchPositions === previousMatches && !dom.searchError.hidden,'Invalid regex erased the last good search or omitted the error');
+          testAssert(await setTestSearch('',true),'Empty regex did not clear'); testAssert(!state.activeSearch && !state.matchPositions.length,'Empty regex left stale matches');
+          await setTestSearch('.',false); assertSearchMapping(); testAssert(state.matchPositions.length > 0,'A special substring character was incorrectly treated as regex');
+          await setTestSearch('__no_record_can_have_this_marker__',true); testAssert(state.matchPositions.length === 0,'No-match regex returned records');
+          return 'Worker regex, invalid-input preservation, empty regex, literal special character and zero-result query verified.';
+        },
+        async () => {
+          await applySeverityFilters(new Set(LEVELS));
+          const batch = generator.createBatch(2,{live:true});
+          batch[0].message = '<script>window.__logstreamXSSTest=1<'+'/script>';
+          batch[1].message = '<img src=x onerror="window.__logstreamXSSTest=1">';
+          delete window.__logstreamXSSTest; appendLogs(batch); await setTestSearch('<',false);
+          const position = state.filteredIndices.indexOf(store.logs.length-1); await scrollToFilteredIndex(position,'XSS test'); await flushRenderer();
+          const row = [...dom.rowLayer.children].find(node => node.dataset.id === batch[1].id);
+          testAssert(row && row._refs.message.textContent === batch[1].message,'HTML-like log text was altered or omitted');
+          testAssert(!row.querySelector('img,script,iframe'),'Log text created executable HTML');
+          testAssert(!preferences.highlights || row.querySelector('mark')?.textContent === '<','Safe substring highlight is missing');
+          await wait(0); testAssert(window.__logstreamXSSTest === undefined,'Untrusted log content executed');
+          return 'Script and image-handler strings remain inert text; highlights use mark/text nodes; execution sentinel untouched.';
+        },
+        async () => {
+          await applySeverityFilters(new Set()); await flushRenderer();
+          testAssert(!state.filteredIndices.length && !state.matchPositions.length && state.currentMatch === -1,'Empty filters retained data or stale matches');
+          testAssert(rowPool.length === 0 && assertDOMLimit() === 0,'Empty state retained rendered rows');
+          testAssert(state.logicalHeight === 0 && logicalScrollOffset() === 0 && !dom.emptyState.hidden,'Empty geometry or empty-state visibility is wrong');
+          return 'Zero indexes, zero matches, zero rows, zero offset; empty-state UI is visible.';
+        },
+        async () => {
+          await applySeverityFilters(new Set(LEVELS)); await setTestSearch('timeout'); state.follow = false; state.allowFollow = false;
+          setProgrammaticScroll(maxLogicalOffset()*.35,'endurance anchor'); await flushRenderer(); const before = store.logs.length, offset = logicalScrollOffset();
+          for (let i = 0; i < 100; i++) { appendLogs(generator.createBatch(250,{live:true})); assertDOMLimit(); if (i%8 === 0) { await flushRenderer(); verifyRenderedWindow(); } }
+          await flushRenderer(); testAssert(store.logs.length === before+25000,'Accelerated session lost incoming records');
+          testAssert(Math.abs(logicalScrollOffset()-offset)<1.6,'Endurance ingestion moved the historical anchor');
+          testAssert(LEVELS.reduce((sum,level) => sum+store.counts[level],0) === store.logs.length,'Severity counters diverged during ingestion');
+          testAssert(new Set(store.logs.map(record => record.id)).size === store.logs.length,'Long-session fixture contains duplicate IDs'); assertSearchMapping(); verifyRenderedWindow();
+          return '25,000 records ingested in 100 production batches; IDs, counts, historical anchor, search and DOM checked. Not a multi-hour soak.';
+        },
+        async () => {
+          pauseStream(); const oldScope = scope; destroyApplication();
+          testAssert(oldScope.disposed && oldScope.resourceCount === 0,'Production resource scope retained a timer, frame or observer');
+          testAssert(streamTimer === null && renderFrame === 0 && resizeFrame === 0 && regexWorker === null && regexRequests.size === 0,'Application cleanup left active engine resources');
+          state.follow = true; dom.viewport.dispatchEvent(new WheelEvent('wheel',{bubbles:true,deltaY:-10})); testAssert(state.follow,'A wheel listener survived cleanup');
+          mountApplication(); await flushRenderer(); dom.viewport.dispatchEvent(new WheelEvent('wheel',{bubbles:true,deltaY:-10})); testAssert(!state.follow,'Remounted input listener is missing'); verifyRenderedWindow();
+          return 'Actual application destroyed and remounted; timers, frames, worker, observer scope and input listener cleanup verified.';
+        },
+        async () => {
+          await applySeverityFilters(new Set(LEVELS));
+          const indexes = [0,Math.floor(store.logs.length/2),store.logs.length-1], keyword = 'SEARCH_RANGE_PROBE_2026';
+          indexes.forEach(index => { store.logs[index] = {...store.logs[index],message:keyword+' original_index='+index}; store.texts[index] = searchableText(store.logs[index]); });
+          await setTestSearch(keyword); testAssert(state.matchPositions.length === 3,'Range probes were not found exactly three times'); state.currentMatch = 2;
+          for (let i = 0; i < 3; i++) { await navigateToNextMatch(); await flushRenderer(); const original = state.filteredIndices[state.matchPositions[state.currentMatch]]; testAssert(original === indexes[i],'Beginning/middle/end navigation skipped a probe'); testAssert([...dom.rowLayer.children].some(row => row.dataset.id === store.logs[original].id),'Range probe not rendered'); }
+          await navigateToNextMatch(); testAssert(state.currentMatch === 0,'Range probe did not wrap forward'); await navigateToPreviousMatch(); testAssert(state.currentMatch === 2,'Range probe did not wrap backward');
+          return 'Unique probes at original indexes 0, midpoint and final record; exact IDs and bidirectional wrap checked.';
+        },
+        async () => {
+          const css = dom.viewport.style.cssText;
+          try {
+            for (let i = 0; i < 12; i++) {
+              dom.searchInput.value = i%2?'failed|slow':'timeout'; state.regexMode = i%2 === 1; $('regex-toggle').setAttribute('aria-pressed',String(state.regexMode));
+              await applySeverityFilters(new Set(i%3 === 0?LEVELS:i%3 === 1?['WARN','ERROR']:['INFO','DEBUG']));
+              appendLogs(generator.createBatch(20,{live:true})); await drainRegexJobs();
+              dom.viewport.style.flex = '0 0 auto'; dom.viewport.style.height = [150,520,2600][i%3]+'px'; resizeVirtualizer();
+              state.follow = false; setProgrammaticScroll(maxLogicalOffset()*((i*37%100)/100),'stress scroll');
+              if (state.matchPositions.length) await navigateToNextMatch();
+              if (i%3 === 0) jumpToLatest();
+              if (i%4 === 0) dom.viewport.dispatchEvent(new WheelEvent('wheel',{bubbles:true,deltaY:-30}));
+              resumeStream(); const timer = streamTimer; resumeStream(); testAssert(timer === streamTimer,'Stress resume duplicated the timer'); pauseStream();
+              await flushRenderer(); await drainRegexJobs(); verifyRenderedWindow(); assertSearchMapping();
+              const expected = store.logs.reduce((sum,record) => sum+Number(state.activeLevels.has(record.level)),0); testAssert(expected === state.filteredIndices.length,'Stress filter count diverged');
+            }
+          } finally { dom.viewport.style.cssText = css; resizeVirtualizer(); await flushRenderer(); }
+          testAssert(!state.domViolation && state.maxDOM <= 60,'Integrated run observed a DOM cap violation');
+          return '12 combined cycles of ingestion, filters, regex, search navigation, resizing, user intent and timer restarts. Cap asserted throughout.';
+        }
+      ];
+      try {
+        for (let i = 0; i < tests.length; i++) {
+          const status = $('test-status-'+i), detail = $('test-detail-'+i), testStarted = performance.now();
+          status.textContent = 'RUNNING'; status.className = 'test-status running'; $('test-summary').textContent = `Running ${i+1} / 20 checks...`;
+          status.closest('.test-row').scrollIntoView({block:'nearest'});
+          try {
+            const message = await tests[i](); const duration = performance.now()-testStarted;
+            testReport.results.push({number:i+1,name:TEST_NAMES[i],status:'passed',durationMs:Number(duration.toFixed(2)),detail:message});
+            status.textContent = 'PASS'; status.className = 'test-status passed'; detail.textContent = message;
+          } catch (error) {
+            testReport.results.push({number:i+1,name:TEST_NAMES[i],status:'failed',durationMs:Number((performance.now()-testStarted).toFixed(2)),detail:error.message});
+            status.textContent = 'FAIL'; status.className = 'test-status failed'; detail.textContent = error.message;
+            if (state.destroyed) mountApplication();
+          }
+          detail.hidden = false; await nextFrame();
+        }
+      } finally {
+        pauseStream(); ++state.rebuildToken; stopRegexWorker();
+        store.logs = snapshot.logs; store.texts = snapshot.texts; store.counts = snapshot.counts; store.received = snapshot.received; store.initialLoaded = snapshot.initialLoaded;
+        state.filteredIndices = snapshot.filtered; state.matchPositions = snapshot.matches; state.currentMatch = snapshot.currentMatch; state.activeSearch = snapshot.activeSearch;
+        state.activeLevels = snapshot.activeLevels; state.desiredLevels = snapshot.desiredLevels; state.regexMode = snapshot.regexMode; state.follow = snapshot.follow; state.allowFollow = snapshot.allowFollow; state.unseen = snapshot.unseen;
+        state.searchRevision++; state.indexRevision++; state.rebuilding = false; state.ready = true; regexHighlights.clear(); regexHighlightsPending.clear();
+        state.renderSamples = snapshot.renderSamples; state.lastRender = snapshot.lastRender; state.averageRender = snapshot.averageRender;
+        Object.assign(preferences,snapshot.preferences); applyPreferences(); updateFilterUI();
+        dom.searchInput.value = snapshot.query; $('regex-toggle').setAttribute('aria-pressed',String(snapshot.regexMode)); clearSearchError();
+        if (snapshot.searchError) showSearchError(snapshot.searchError);
+        dom.viewport.style.cssText = snapshot.viewportStyle;
+        if ((!dom.diagnostics.hidden) !== snapshot.diagnosticOpen) toggleDiagnostics();
+        state.viewportHeight = Math.max(1,dom.viewport.clientHeight); state.rowHeight = calculateRowHeight(); document.documentElement.style.setProperty('--row-h',state.rowHeight+'px'); updateSpacer();
+        setProgrammaticScroll(snapshot.follow?maxLogicalOffset():snapshot.scrollRow*state.rowHeight,'restore after tests');
+        if (snapshot.inspectorOpen) inspectRecord(snapshot.selectedIndex); else closeInspector();
+        state.isTesting = false;
+        if (snapshot.live) resumeStream(); else updateStreamUI();
+        if (snapshot.activeSearch?.regex) updateSearchResults().then(() => { if (snapshot.searchError && dom.searchInput.value === snapshot.query) showSearchError(snapshot.searchError); });
+        updateAutoScrollState(); updateSearchUI(); updateStatistics(); scheduleRender();
+        const passed = testReport.results.filter(result => result.status === 'passed').length, failed = testReport.results.filter(result => result.status === 'failed').length;
+        testReport.summary = {passed,failed,total:testReport.results.length,durationMs:Number((performance.now()-started).toFixed(2)),maxDOMObserved:state.maxDOM};
+        $('test-summary').textContent = `${passed} passed / ${failed} failed / ${((performance.now()-started)/1000).toFixed(1)}s`;
+        $('run-tests').disabled = false; $('download-report').disabled = false; $('close-tests').disabled = false; $('close-tests-bottom').disabled = false;
+      }
+      return testReport;
+    }
+
+    async function initializeApplication() {
+      mountApplication(); populateTests(); $('run-tests').disabled = true;
+      try { await loadInitialLogs(); }
+      catch (error) { dom.emptyTitle.textContent = 'Initialization interrupted'; dom.emptyDescription.textContent = error.message; reportError(error.message); }
+    }
+    window.LogStream = Object.freeze({ pause:pauseStream, resume:resumeStream, jumpToLatest, assertDOMLimit, diagnostics:getDiagnostics, tests:() => { openTestDialog(); return runNativeTests(); }, export:exportFilteredLogs, destroy:destroyApplication, search:async (term,regex=false) => { dom.searchInput.value=term; state.regexMode=regex; $('regex-toggle').setAttribute('aria-pressed',String(regex)); return performSearch(); }, setLevels:levels => applySeverityFilters(new Set(levels)), get records() { return store.logs; }, get filteredIndices() { return state.filteredIndices; }, get matchPositions() { return state.matchPositions; } });
+    initializeApplication();
+  })();
+  </script>
+</body>
+</html>
